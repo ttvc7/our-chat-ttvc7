@@ -57,6 +57,20 @@
     transform: translateX(-50%);
   }
 
+  /* 每天第一条消息中间的日期时间戳（可点击切换） */
+  .day-first-timestamp {
+    align-self: center;
+    margin: 6px 0 10px;
+    padding: 5px 14px;
+    background: rgba(0,0,0,0.05);
+    border-radius: 14px;
+    font-size: 12px;
+    color: #666;
+    cursor: pointer;
+    user-select: none;
+    text-align: center;
+  }
+
   /* 电影原生全屏样式 */
   #moviePage:fullscreen, #moviePage:-webkit-full-screen {
     width: 100vw !important;
@@ -98,7 +112,7 @@
 
 <div id="homePage" class="page">
   <div class="home-time" id="homeTime">--:--</div>
-  <div class="home-avatars">
+  <div class="home-avatars" id="homeAvatars">
     <div class="avatar-wrap">
       <div class="avatar-circle" id="homeTaAvatar">TA</div>
       <div class="avatar-name" id="homeTaName">TA</div>
@@ -130,9 +144,9 @@
         <div class="home-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18 V5 L21 3 V16"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg></div>
         <div class="home-label">音乐</div>
       </div>
-      <div class="home-item" data-key="shop">
-        <div class="home-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7 L20 7 L20 20 L4 20 Z"></path><path d="M4 7 L5 4 L19 4 L20 7"></path><path d="M9 11 L15 11"></path></svg></div>
-        <div class="home-label">商店</div>
+      <div class="home-item" data-key="game">
+        <div class="home-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"></rect><path d="M6 12 H10 M8 10 V14"></path><circle cx="15" cy="11" r="1"></circle><circle cx="17" cy="13" r="1"></circle></svg></div>
+        <div class="home-label">小游戏</div>
       </div>
     </div>
   </div>
@@ -141,7 +155,7 @@
       <div class="anniv-title" style="font-size:12px;">我们已经在一起</div>
       <div class="anniv-num" id="homeAnnivNum">0</div>
     </div>
-    <div class="home-chat-area">
+    <div class="home-chat-area" id="homeChatArea">
       <div class="home-chat-row">
         <div class="home-chat-avatar" id="talkMyAvatar">我</div>
         <div class="home-chat-bubble" id="talkMineBubble"><span class="placeholder">点击输入</span></div>
@@ -281,9 +295,7 @@
       <div class="plus-item" data-key="continue"><div class="plus-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 A8 8 0 1 1 12 20"></path><path d="M4 12 L2 9 M4 12 L7 10"></path></svg></div><div class="plus-label">继续说</div></div>
 
       <div class="plus-item" data-key="call"><div class="plus-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></div><div class="plus-label">通话</div></div>
-      
       <div class="plus-item" data-key="distance"><div class="plus-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="4"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path></svg></div><div class="plus-label">测距</div></div>
-      
       <div class="plus-item" data-key="movie"><div class="plus-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg></div><div class="plus-label">看电影</div></div>
       <div class="plus-item" data-key="quiz"><div class="plus-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></div><div class="plus-label">灵魂问答</div></div>
     </div>
@@ -295,163 +307,22 @@
   <div class="menu-item" id="menuCards">字卡库</div>
 </div>
 
+<!-- 长按菜单（改为四项：多选/引用/收藏/删除） -->
 <div id="longPressMenu" class="long-press-menu hidden">
-  <div class="lp-item" data-act="copy">复制</div><div class="lp-item" data-act="quote">引用</div><div class="lp-item" data-act="fav">收藏</div><div class="lp-item" data-act="del">删除</div>
+  <div class="lp-item" data-act="multi">多选</div><div class="lp-item" data-act="quote">引用</div><div class="lp-item" data-act="fav">收藏</div><div class="lp-item" data-act="del">删除</div>
+</div>
+
+<!-- 小游戏弹窗容器 -->
+<div id="gameModal" class="game-modal hidden"></div>
+
+<!-- 长按多选底部操作栏 -->
+<div id="multiSelectBar" class="multi-select-bar hidden">
+  <span class="ms-count" id="msCount">已选 0 条</span>
+  <button id="msFavBtn">收藏</button>
+  <button id="msDelBtn" class="danger">删除</button>
+  <button id="msCancelBtn">取消</button>
 </div>
 <!-- ★★★ 第 1 段 结束 ★★★ --><!-- ★★★ 第 2 段 开始 ★★★ -->
-
-<!-- ===== 朋友圈 ===== -->
-<div id="momentsPage" class="page hidden">
-  <header class="chat-header">
-    <div class="header-left">
-      <button class="header-btn" id="backFromMomentsBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6 L9 12 L15 18"></path></svg></button>
-    </div>
-    <span>朋友圈</span>
-    <div class="header-right moment-top-icons">
-      <button id="momentBellBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8 A6 6 0 0 0 6 8 C6 15 4 17 4 17 H20 C20 17 18 15 18 8"></path><path d="M10 20 A2 2 0 0 0 14 20"></path></svg>
-        <span class="red-dot" id="momentBellRedDot"></span>
-      </button>
-      <button id="momentTrashBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6 H20"></path><path d="M9 6 V4 H15 V6"></path><path d="M6 6 L7 20 H17 L18 6"></path></svg></button>
-      <button id="momentListBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7 H20"></path><path d="M4 12 H20"></path><path d="M4 17 H20"></path></svg></button>
-    </div>
-  </header>
-  <div class="moment-header" id="momentHeader">
-    <div class="avatar-block">
-      <div class="avatar-name" id="momentMyName">我</div>
-      <div class="avatar-img" id="momentMyAvatar">我</div>
-    </div>
-  </div>
-  <div class="moment-bg-tools"><button id="momentChangeBgBtn">换背景</button></div>
-  <div class="moment-divider"><span class="divider-text" id="momentDividerText">今天</span></div>
-  <div class="moment-body" id="momentBody"></div>
-  <button class="moment-fab" id="momentAddBtn">+</button>
-</div>
-
-<!-- 朋友圈发帖 -->
-<div id="momentPostModal" class="modal hidden">
-  <div class="moment-post-sheet">
-    <div class="moment-post-head">
-      <button id="momentPostCancel">取消</button><span>发表动态</span><button class="primary" id="momentPostSend">发表</button>
-    </div>
-    <div class="moment-post-body">
-      <textarea id="momentPostText" placeholder="这一刻的想法…"></textarea>
-      <div class="moment-post-imgs" id="momentPostImgs"><div class="add-img" id="momentAddImgBtn">+</div></div>
-      <input type="file" id="momentImgUpload" accept="image/*" style="display:none;">
-    </div>
-  </div>
-</div>
-
-<!-- 朋友圈通知 -->
-<div id="momentNotifyModal" class="modal hidden">
-  <div class="modal-box">
-    <div class="modal-head"><span>通知提醒</span><button id="closeMomentNotifyBtn">×</button></div>
-    <div class="modal-body" style="padding:0;"><div id="momentNotifyBody" class="notify-list"></div></div>
-  </div>
-</div>
-
-<!-- 朋友圈删除 -->
-<div id="momentTrashModal" class="modal hidden">
-  <div class="modal-box">
-    <div class="modal-head"><span>删除朋友圈动态</span><button id="closeMomentTrashBtn">×</button></div>
-    <div class="modal-body">
-      <p style="font-size:13px;color:#999;margin-bottom:12px;">删除后无法恢复。</p>
-      <div class="moment-del-options" id="momentDelOptions">
-        <button data-type="all">全部删除</button><button data-type="mine">仅我的动态</button><button data-type="ta">对方动态</button>
-      </div>
-      <div class="moment-del-actions"><button class="cancel" id="momentDelCancel">取消</button><button class="ok" id="momentDelOk">确定</button></div>
-    </div>
-  </div>
-</div>
-
-<!-- ===== 纪念日 ===== -->
-<div id="annivPage" class="page hidden">
-  <header class="chat-header">
-    <div class="header-left"><button class="header-btn" id="backFromAnnivBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6 L9 12 L15 18"></path></svg></button></div>
-    <span>纪念日</span><div class="header-right"></div>
-  </header>
-  <div class="anniv-body">
-    <div class="anniv-main">
-      <div class="anniv-label">我们已经在一起</div>
-      <div class="anniv-days" id="annivDays">0</div>
-      <div class="anniv-label">天</div>
-      <button class="btn-secondary" id="editStartBtn" style="max-width:200px;margin-top:20px;">设置起始日期</button>
-    </div>
-    <div class="anniv-list-title">纪念日列表</div>
-    <div class="anniv-list" id="annivList"></div>
-    <button class="btn-primary" id="addAnnivBtn" style="margin-top:10px;">+ 添加纪念日</button>
-  </div>
-</div>
-
-<!-- 纪念日日期选择器 -->
-<div id="annivDatePicker" class="anniv-date-picker hidden">
-  <div class="anniv-date-box">
-    <div class="anniv-date-title" id="annivDateTitle">设置起始日期</div>
-    <div class="anniv-date-row">
-      <div class="anniv-date-col"><div class="top" id="annivYearTop">--</div><div class="cur" id="annivYearCur">2024</div><div class="bottom" id="annivYearBot">--</div><div class="anniv-date-label">年</div></div>
-      <div class="anniv-date-col"><div class="top" id="annivMonthTop">--</div><div class="cur" id="annivMonthCur">01</div><div class="bottom" id="annivMonthBot">--</div><div class="anniv-date-label">月</div></div>
-      <div class="anniv-date-col"><div class="top" id="annivDayTop">--</div><div class="cur" id="annivDayCur">01</div><div class="bottom" id="annivDayBot">--</div><div class="anniv-date-label">日</div></div>
-    </div>
-    <div class="anniv-date-actions"><button class="cancel" id="annivDateCancel">取消</button><button class="ok" id="annivDateOk">确定</button></div>
-  </div>
-</div>
-
-<!-- ===== 聊天页 ===== -->
-<div id="chatPage" class="page hidden">
-  <header class="chat-header">
-    <div class="header-left"><button class="header-btn" id="backHomeBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6 L9 12 L15 18"></path></svg></button></div>
-    <span id="taName">TA</span>
-    <div class="header-right">
-      <button class="header-btn" id="openMenuBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2.5" stroke-linecap="round"><circle cx="5" cy="12" r="1.5" fill="#666" stroke="none"></circle><circle cx="12" cy="12" r="1.5" fill="#666" stroke="none"></circle><circle cx="19" cy="12" r="1.5" fill="#666" stroke="none"></circle></svg></button>
-    </div>
-  </header>
-
-  <div style="position:relative; flex:1; display:flex; flex-direction:column; overflow:hidden;">
-    <div id="messages" style="flex:1; overflow-y:auto; padding:16px 12px; display:flex; flex-direction:column; gap:16px;"></div>
-    <button id="scrollBottomBtn" class="hidden" style="position:absolute; right:20px; bottom:20px; width:36px; height:36px; border-radius:50%; background:#fff; border:1px solid #e0e0e0; box-shadow:0 2px 8px rgba(0,0,0,0.1); display:flex; align-items:center; justify-content:center; z-index:10; cursor:pointer;">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px; height:20px;"><path d="M7 10 L12 15 L17 10"></path></svg>
-    </button>
-  </div>
-
-  <footer class="chat-footer">
-    <button class="footer-btn" id="plusBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8 V16 M8 12 H16"></path></svg></button>
-    <button class="footer-btn" id="emojiBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="9" cy="10" r="1" fill="#666"></circle><circle cx="15" cy="10" r="1" fill="#666"></circle><path d="M8.5 14.5 Q12 17 15.5 14.5"></path></svg></button>
-    <input id="input" type="text" placeholder="输入消息…" autocomplete="off">
-    <button class="footer-btn send-btn" id="sendBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 L11 13"></path><path d="M22 2 L15 22 L11 13 L2 9 Z"></path></svg></button>
-  </footer>
-
-  <!-- 加号菜单移入 chatPage 内部，实现流式挤出 -->
-  <div id="plusMenu" class="plus-menu hidden">
-    <div class="plus-grid" style="grid-template-columns: repeat(4, 1fr); gap: 16px 10px;">
-      <div class="plus-item" data-key="transfer"><div class="plus-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8 L14 8 M10 4 L14 8 L10 12"></path><path d="M20 16 L10 16 M14 12 L10 16 L14 20"></path></svg></div><div class="plus-label">转账</div></div>
-      <div class="plus-item" data-key="gift"><div class="plus-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"></rect><path d="M12 8 V21 M3 12 H21"></path><path d="M8 8 Q5 4 8 4 Q11 4 12 8"></path><path d="M16 8 Q19 4 16 4 Q13 4 12 8"></path></svg></div><div class="plus-label">礼物</div></div>
-      <div class="plus-item" data-key="survey"><div class="plus-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="18" rx="2"></rect><path d="M9 4 V7 H15 V4"></path><path d="M8 12 H16 M8 16 H14"></path></svg></div><div class="plus-label">问卷</div></div>
-      <div class="plus-item" data-key="continue"><div class="plus-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 A8 8 0 1 1 12 20"></path><path d="M4 12 L2 9 M4 12 L7 10"></path></svg></div><div class="plus-label">继续说</div></div>
-
-      <div class="plus-item" data-key="call"><div class="plus-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></div><div class="plus-label">通话</div></div>
-      
-      <!-- 替换搞怪为测距 -->
-      <div class="plus-item" data-key="distance"><div class="plus-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="4"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path></svg></div><div class="plus-label">测距</div></div>
-      
-      <div class="plus-item" data-key="movie"><div class="plus-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg></div><div class="plus-label">看电影</div></div>
-      <div class="plus-item" data-key="quiz"><div class="plus-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></div><div class="plus-label">灵魂问答</div></div>
-    </div>
-  </div>
-</div>
-
-<!-- 聊天页右上角菜单 -->
-<div id="menuPopup">
-  <div class="menu-item" id="menuSettings">设置</div>
-  <div class="menu-item" id="menuCards">字卡库</div>
-</div>
-
-<!-- 长按菜单 -->
-<div id="longPressMenu" class="long-press-menu hidden">
-  <div class="lp-item" data-act="copy">复制</div><div class="lp-item" data-act="quote">引用</div><div class="lp-item" data-act="fav">收藏</div><div class="lp-item" data-act="del">删除</div>
-</div>
-
-<!-- ★★★ 第 2 段 结束 ★★★ --><!-- ★★★ 第 3 段 开始 ★★★ -->
-
 <!-- ===== 信箱 ===== -->
 <div id="mailPage" class="page hidden">
   <header class="chat-header">
@@ -598,14 +469,21 @@
 </template>
 
 <template id="tpl-emoji">
-  <textarea id="emojiInput" placeholder="输入颜文字，一行一个"></textarea>
+  <textarea id="emojiInput" placeholder="输入颜文字，一行一个（支持【分类】换行分隔）"></textarea>
   <button id="addEmojiBtn">添加颜文字</button>
+  <div class="card-tools">
+    <input type="text" id="emojiSearchInput" placeholder="搜索颜文字…">
+  </div>
+  <div class="card-cats" id="emojiCats"></div>
   <div id="emojiList"></div>
 </template>
 
 <template id="tpl-pat">
   <div class="sec-title">我拍他</div>
-  <div class="pat-item"><input type="text" id="patToTaInput"></div>
+  <div class="pat-item" id="patToTaRow">
+    <span class="pat-prefix" id="patToTaPrefix">我拍了拍</span>
+    <input type="text" id="patToTaInput" placeholder="输入后面的话…">
+  </div>
   <div class="sec-title" style="margin-top:16px;">他拍我（随机）</div>
   <div id="patToMeList"></div>
   <button class="btn-secondary" id="addPatBtn">+ 添加一条</button>
@@ -649,8 +527,7 @@
     </div>
   </div>
 </div>
-<!-- ★★★ 第 3 段 结束 ★★★ --><!-- ★★★ 第 4 段 开始 ★★★ -->
-
+<!-- ★★★ 第 2 段 结束 ★★★ --><!-- ★★★ 第 3 段 开始 ★★★ -->
 <!-- ===== 聊天页表情面板 ===== -->
 <div id="stickerPanel" class="sticker-panel hidden">
   <div class="sticker-head">
@@ -763,7 +640,7 @@
     <button class="header-btn" id="musicPlusBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.2" stroke-linecap="round"><path d="M12 5 V19 M5 12 H19"></path></svg></button>
   </div>
   <div class="music-player-body">
-    <div class="music-player-avatars">
+    <div class="music-player-avatars" id="playerAvatars">
       <div class="avatar-wrap"><div class="avatar-circle" id="playerTaAvatar">TA</div></div>
       <div class="avatar-wrap"><div class="avatar-circle" id="playerMyAvatar">我</div></div>
     </div>
@@ -831,6 +708,8 @@
   </div>
   <div class="call-bottom-actions">
     <button class="call-btn" id="callMuteBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg></button>
+    <!-- 来电/去电接听与挂断按钮，接听按钮默认隐藏 -->
+    <button class="call-btn" id="callAnswerBtn" style="display:none; background:#07c160;"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></button>
     <button class="call-hangup" id="callHangupBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></button>
     <button class="call-btn" id="callBgBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></button>
   </div>
@@ -870,7 +749,7 @@
     <button class="footer-btn send-btn" id="movieSendBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 L11 13"></path><path d="M22 2 L15 22 L11 13 L2 9 Z"></path></svg></button>
   </footer>
 </div>
-<!-- ★★★ 第 4 段 结束 ★★★ --><!-- ★★★ 第 5 段 开始 ★★★ -->
+<!-- ★★★ 第 3 段 结束 ★★★ --><!-- ★★★ 第 4 段 开始 ★★★ -->
 <script>
 /* ===== IndexedDB 封装 ===== */
 let _idb = null;
@@ -947,10 +826,10 @@ function showPage(id) {
   }
 }
 
-/* ===== 日期时间格式化工具 ===== */
+/* ===== 日期时间格式化 & 两种格式切换工具 ===== */
 function pad2(n) { return String(n).padStart(2, '0'); }
 
-// 格式化时间为 6:30 PM / AM
+// 气泡下方小时间：6:30 PM / AM
 function formatTimestamp(t) {
   const d = new Date(t);
   let h = d.getHours();
@@ -965,6 +844,44 @@ function formatTimestamp(t) {
 function formatDateFull(t) {
   const d = new Date(t);
   return `${d.getMonth() + 1}月${d.getDate()}日`;
+}
+
+// 每天第一条消息居中时间戳的两种格式
+function getDayStampText(t, mode) {
+  const d = new Date(t);
+  const hh = pad2(d.getHours());
+  const mm = pad2(d.getMinutes());
+  if (mode === 1) {
+    return `〔${d.getMonth() + 1}月${d.getDate()}日 ${hh}:${mm}〕`;
+  }
+  const today = new Date(); today.setHours(0,0,0,0);
+  const target = new Date(d); target.setHours(0,0,0,0);
+  const diff = Math.round((today - target) / 86400000);
+  let dayLabel;
+  if (diff === 0) dayLabel = '今天';
+  else if (diff === 1) dayLabel = '昨天';
+  else if (diff === 2) dayLabel = '前天';
+  else {
+    const week = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+    dayLabel = week[d.getDay()];
+  }
+  return `〔${dayLabel} ${hh}:${mm}〕`;
+}
+
+function createDayTimestamp(t) {
+  const el = document.createElement('div');
+  el.className = 'day-first-timestamp';
+  const savedMode = load('day_stamp_mode', 1);
+  el.dataset.t = t;
+  el.dataset.mode = savedMode;
+  el.textContent = getDayStampText(t, savedMode);
+  el.onclick = () => {
+    const next = Number(el.dataset.mode) === 1 ? 2 : 1;
+    el.dataset.mode = next;
+    save('day_stamp_mode', next);
+    el.textContent = getDayStampText(parseInt(el.dataset.t, 10), next);
+  };
+  return el;
 }
 
 function todayKey() {
@@ -991,7 +908,11 @@ function fmtTime(s) {
   return String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
 }
 
-/* ===== 头像构造 ===== */
+/* ===== 全局头像位置互换（仅首页顶部、首页气泡、播放器、测距；只换内容不动位置） ===== */
+function isAvatarSwapped() {
+  return !!load('avatar_swap', false);
+}
+
 function buildAvatar(sender) {
   const avatar = document.createElement('div');
   avatar.className = 'avatar';
@@ -1071,415 +992,258 @@ setTimeout(() => {
   }
 }, 2000);
 </script>
-<!-- ★★★ 第 5 段 结束 ★★★ --><!-- ★★★ 第 6 段 开始 ★★★ -->
+<!-- ★★★ 第 4 段 结束 ★★★ --><!-- ★★★ 第 5 段 开始 ★★★ -->
 <script>
 /* ============================================================
-   音效引擎
+   在线主动互动触发器（全部暂定 5 分钟测试）
    ============================================================ */
-const SOUND_PRESETS = {
-  drop:   { name: '内置：清脆水滴', type: 'builtin' },
-  bell:   { name: '内置：柔和风铃', type: 'builtin' },
-  ding:   { name: '内置：轻快叮咚', type: 'builtin' },
-  wood:   { name: '内置：温柔木鱼', type: 'builtin' }
-};
-const SOUND_CATEGORIES = [
-  { key: 'send',    label: '发消息' },
-  { key: 'receive', label: '收消息' },
-  { key: 'poke',    label: '拍一拍' },
-  { key: 'system',  label: '系统提示' }
-];
 
-let _audioCtx = null;
-function getAudioCtx() {
-  if (!_audioCtx) {
-    try {
-      _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    } catch (e) {
-      console.warn('AudioContext 不可用', e);
-      return null;
+// 1. 对方自动发消息（新增，按在线总时长触发）
+function triggerTaAutoMsg() {
+  if (typeof showTyping === 'function') showTyping();
+  setTimeout(() => {
+    if (typeof hideTyping === 'function') hideTyping();
+    if (typeof tryTaVoiceReply === 'function' && tryTaVoiceReply()) {
+      if (typeof refreshMessages === 'function') refreshMessages();
+      return;
     }
-  }
-  if (_audioCtx.state === 'suspended') _audioCtx.resume().catch(() => {});
-  return _audioCtx;
+    const reply = (typeof drawCardText === 'function') ? drawCardText() : '想你了。';
+    const quote = (typeof drawQuote === 'function') ? drawQuote() : '';
+    if (typeof addMessage === 'function') addMessage('ta', reply, quote, true);
+    if (typeof refreshMessages === 'function') refreshMessages();
+    if (typeof playSound === 'function') playSound('receive');
+  }, 800 + Math.random() * 1200);
 }
 
-function makeBuiltinSound(presetKey) {
-  return function play(volume) {
-    const ctx = getAudioCtx();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const master = ctx.createGain();
-    master.gain.value = Math.max(0, Math.min(1, volume));
-    master.connect(ctx.destination);
-
-    function tone(freq, start, dur, type, peak) {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = type || 'sine';
-      osc.frequency.setValueAtTime(freq, start);
-      g.gain.setValueAtTime(0.0001, start);
-      g.gain.exponentialRampToValueAtTime(peak || 0.3, start + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-      osc.connect(g); g.connect(master);
-      osc.start(start); osc.stop(start + dur + 0.02);
-    }
-
-    if (presetKey === 'drop') {
-      tone(1400, now, 0.18, 'sine', 0.35); tone(900,  now + 0.04, 0.22, 'sine', 0.22);
-    } else if (presetKey === 'bell') {
-      tone(880,  now, 0.6, 'sine', 0.25); tone(1320, now + 0.02, 0.5, 'sine', 0.12); tone(1760, now + 0.05, 0.4, 'sine', 0.08);
-    } else if (presetKey === 'ding') {
-      tone(1046, now, 0.12, 'triangle', 0.3); tone(1318, now + 0.1, 0.14, 'triangle', 0.25);
-    } else if (presetKey === 'wood') {
-      tone(420, now, 0.12, 'triangle', 0.35); tone(315, now + 0.03, 0.1, 'sine', 0.2);
-    }
-  };
-}
-
-const _customAudioCache = {};
-async function playCustomSound(voiceId, volume) {
-  try {
-    if (!_customAudioCache[voiceId]) {
-      const rec = await idbGet('voices', voiceId);
-      if (!rec || !rec.blob) return;
-      _customAudioCache[voiceId] = URL.createObjectURL(rec.blob);
-    }
-    const audio = new Audio(_customAudioCache[voiceId]);
-    audio.volume = Math.max(0, Math.min(1, volume));
-    await audio.play();
-  } catch (e) { console.warn('自定义音效播放失败', e); }
-}
-
-function getSoundPreset(category) { return load('sound_preset_' + category, 'drop'); }
-
-function playSound(type) {
-  if (!load('sound_enabled', true)) return;
-  const vol = (load('sound_volume', 15) || 0) / 100;
-  if (vol <= 0) return;
-  const cat = (type === 'send' || type === 'receive' || type === 'poke' || type === 'system') ? type : 'system';
-  const preset = getSoundPreset(cat);
-
-  if (preset.indexOf('custom_') === 0) {
-    playCustomSound(preset.slice(7), vol);
-    return;
-  }
-  const player = makeBuiltinSound(SOUND_PRESETS[preset] ? preset : 'drop');
-  player(vol);
-}
-window.playSound = playSound;
-
-/* ============================================================
-   在线时长机制
-   ============================================================ */
-let _visibleSince = 0;
-let _onlineAccumTimer = null;
-
-function _isPageVisible() { return document.visibilityState === 'visible'; }
-
-function settleVisibleTime() {
-  if (!_visibleSince) return;
-  const now = performance.now();
-  const delta = now - _visibleSince;
-  if (delta > 0 && delta < 24 * 3600 * 1000) {
-    const total = load('total_online_time', 0);
-    save('total_online_time', total + delta);
-  }
-  _visibleSince = 0;
-}
-
-function startVisibleTime() {
-  if (_visibleSince) return;
-  _visibleSince = performance.now();
-  save('last_active_time', Date.now());
-}
-
-function stopVisibleTime() {
-  settleVisibleTime();
-  save('last_active_time', Date.now());
-}
-
-function startOnlineTicker() {
-  if (_onlineAccumTimer) clearInterval(_onlineAccumTimer);
-  _onlineAccumTimer = setInterval(() => {
-    if (_isPageVisible() && _visibleSince) {
-      settleVisibleTime();
-      _visibleSince = performance.now();
-      if (typeof checkOnlineEvents === 'function') checkOnlineEvents();
-    }
-  }, 5000);
-}
-
-document.addEventListener('visibilitychange', () => {
-  if (_isPageVisible()) startVisibleTime();
-  else stopVisibleTime();
-});
-window.addEventListener('beforeunload', stopVisibleTime);
-window.addEventListener('pagehide', stopVisibleTime);
-
-if (_isPageVisible()) startVisibleTime();
-startOnlineTicker();
-
-/* ============================================================
-   统一的自动互动检查器
-   ============================================================ */
-function checkOnlineEvents() {
-  const totalOnline = load('total_online_time', 0);
+// 2. 朋友圈：发动态 / 点赞评论
+function triggerTaActivity() {
+  const all = load('our_moments', []);
+  const myMoments = all.filter(m => m.sender === 'me');
+  const roll = Math.random();
+  let doPost = false, doInteract = false;
   
-  // 1. 朋友圈互动
+  if (roll < 0.3) doPost = true;
+  else if (roll < 0.7) doInteract = true;
+  else { doPost = true; doInteract = true; }
+
+  if (doPost) {
+    setTimeout(() => { if (typeof taPostMoment === 'function') taPostMoment(); }, 2000 + Math.random() * 5000);
+  }
+
+  if (doInteract && myMoments.length > 0) {
+    myMoments.sort((a, b) => b.t - a.t);
+    const targetCount = Math.min(myMoments.length, 1 + Math.floor(Math.random() * 2));
+    for (let i = 0; i < targetCount; i++) {
+      setTimeout(() => {
+        if (typeof window.triggerTaMomentInteraction === 'function') window.triggerTaMomentInteraction(myMoments[i].id);
+      }, 3000 + Math.random() * 6000);
+    }
+  }
+}
+
+// 3. 通话
+function triggerTaCall() {
+  const callPage = document.getElementById('callPage');
+  if (callPage && callPage.classList.contains('hidden')) {
+    if (typeof startCall === 'function') startCall(true);
+  }
+}
+
+// 4. 礼物
+function triggerTaGift() {
+  if (typeof shopItems === 'undefined' || shopItems.length === 0) return;
+  const it = shopItems[Math.floor(Math.random() * shopItems.length)];
+  if (typeof showTyping === 'function') showTyping();
+  setTimeout(() => {
+    if (typeof hideTyping === 'function') hideTyping();
+    if (typeof taSendGift === 'function') taSendGift(it);
+  }, 1000 + Math.random() * 2000);
+}
+
+// 5. 信件（民国风固定开头 + 11~29张随机字卡 + 署名日期）
+function triggerTaMail() {
+  const mainCards = cards.filter(c => (c.type || 'main') === 'main' && !c.blocked);
+  const taName = load('ta_name', 'TA');
+
+  const taOpenings = [
+    '见字如晤。',
+    '展信安。',
+    '卿卿如晤，见字如面。'
+  ];
+  const opening = taOpenings[Math.floor(Math.random() * taOpenings.length)];
+
+  let content = opening + '\n\n';
+  if (mainCards.length > 0) {
+    const count = 11 + Math.floor(Math.random() * 19); // 11 ~ 29
+    const picked = [];
+    for (let i = 0; i < count; i++) {
+      picked.push(mainCards[Math.floor(Math.random() * mainCards.length)].content);
+    }
+    content += picked.join('，') + '。';
+  } else {
+    content += '想你了。';
+  }
+  const d = new Date();
+  content += `\n\n—— ${taName}\n${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+
+  const mails = load('our_mails', []);
+  mails.push({ id: Date.now() + '_' + Math.random().toString(36).slice(2, 6), direction: 'received', title: '', content, t: Date.now(), read: false });
+  save('our_mails', mails);
+  playSound('receive');
+  const page = document.getElementById('mailPage');
+  if (page && !page.classList.contains('hidden')) renderMailList();
+  addSystemTip('[💌] 收到了一封新信件', true);
+  if (!document.getElementById('chatPage').classList.contains('hidden')) refreshMessages();
+}
+
+/* ============================================================
+   重写 checkOnlineEvents，所有在线时长触发暂定 5 分钟
+   ============================================================ */
+checkOnlineEvents = function() {
+  const totalOnline = load('total_online_time', 0);
+  const TEST_DELAY = 5 * 60 * 1000; // 测试用：5分钟
+
+  // 1. 对方自动发消息（新增）
+  if (load('msg_auto_on', true)) {
+    let msgTrigger = load('msg_trigger_time', 0);
+    if (msgTrigger === 0) {
+      save('msg_trigger_time', totalOnline + TEST_DELAY);
+    } else if (totalOnline >= msgTrigger) {
+      triggerTaAutoMsg();
+      save('msg_trigger_time', 0);
+    }
+  }
+
+  // 2. 朋友圈
   if (load('moment_auto_on', true)) {
     let mTrigger = load('moment_trigger_time', 0);
     if (mTrigger === 0) {
-      save('moment_trigger_time', totalOnline + (30 + Math.random() * 30) * 60 * 1000);
+      save('moment_trigger_time', totalOnline + TEST_DELAY);
     } else if (totalOnline >= mTrigger) {
-      if (typeof triggerTaActivity === 'function') triggerTaActivity();
+      triggerTaActivity();
       save('moment_trigger_time', 0);
     }
   }
 
-  // 2. 通话
+  // 3. 通话（最多触发2次）
   if (load('call_auto_on', true)) {
     let cTrigger = load('call_trigger_time', 0);
     let cCount = load('call_trigger_count', 0);
     if (cCount < 2) {
       if (cTrigger === 0) {
-        save('call_trigger_time', totalOnline + (30 + Math.random() * 30) * 60 * 1000);
+        save('call_trigger_time', totalOnline + TEST_DELAY);
       } else if (totalOnline >= cTrigger) {
-        if (typeof triggerTaCall === 'function') triggerTaCall();
+        triggerTaCall();
         save('call_trigger_time', 0);
         save('call_trigger_count', cCount + 1);
       }
     }
   }
 
-  // 3. 问卷
+  // 4. 问卷
   if (load('question_auto_on', true)) {
     let qTrigger = load('question_trigger_time', 0);
     if (qTrigger === 0) {
-      save('question_trigger_time', totalOnline + (60 + Math.random() * 120) * 60 * 1000);
+      save('question_trigger_time', totalOnline + TEST_DELAY);
     } else if (totalOnline >= qTrigger) {
       if (typeof triggerTaQuestion === 'function') triggerTaQuestion();
       save('question_trigger_time', 0);
     }
   }
 
-  // 4. 礼物 (30 ~ 60 分钟)
+  // 5. 礼物
   if (load('gift_auto_on', true)) {
     let gTrigger = load('gift_trigger_time', 0);
     if (gTrigger === 0) {
-      save('gift_trigger_time', totalOnline + (30 + Math.random() * 30) * 60 * 1000);
+      save('gift_trigger_time', totalOnline + TEST_DELAY);
     } else if (totalOnline >= gTrigger) {
-      if (typeof triggerTaGift === 'function') triggerTaGift();
+      triggerTaGift();
       save('gift_trigger_time', 0);
     }
   }
 
-  // 5. 信箱 (1 ~ 2 小时)
-  if (load('mail_auto_on', false)) {
+  // 6. 信箱
+  if (load('mail_auto_on', true)) {
     let mailTrigger = load('mail_trigger_time', 0);
     if (mailTrigger === 0) {
-      const delayHrs = 1 + Math.random() * 1;
-      save('mail_trigger_time', totalOnline + delayHrs * 3600 * 1000);
+      save('mail_trigger_time', totalOnline + TEST_DELAY);
     } else if (totalOnline >= mailTrigger) {
-      if (typeof triggerTaMail === 'function') triggerTaMail();
-      save('mail_trigger_time', 0); 
+      triggerTaMail();
+      save('mail_trigger_time', 0);
     }
   }
+};
+
+/* 停用旧定时器，避免和在线触发重复 */
+function scheduleAutoMessage() {
+  if (autoMsgTimer) { clearTimeout(autoMsgTimer); autoMsgTimer = null; }
 }
 </script>
-<!-- ★★★ 第 6 段 结束 ★★★ --><!-- ★★★ 第 7 段 开始 ★★★ -->
+<!-- ★★★ 第 5 段 结束 ★★★ --><!-- ★★★ 第 6 段 开始 ★★★ -->
 <script>
-function addMessage(sender, content, quote, store, msgId, t) {
-  const row = document.createElement('div');
-  row.className = 'msg-row ' + (sender === 'me' ? 'me' : 'ta');
-  row.dataset.msgId = msgId || (Date.now() + '_' + Math.random().toString(36).slice(2, 8));
-  row.dataset.sender = sender;
-  const useT = t || Date.now();
-  row.dataset.t = useT;
+/* ============================================================
+   测距加载小面板（2~6秒随机，双头像靠拢跳动，再变结果卡）
+   ============================================================ */
+function showDistanceLoading(callback) {
+  const swap = isAvatarSwapped();
+  const myUrl = load('my_avatar', '');
+  const taUrl = load('ta_avatar', '');
+  const myName = load('my_name', '我');
+  const taName = load('ta_name', 'TA');
 
-  const avatar = buildAvatar(sender);
-  const bubble = document.createElement('div');
-  bubble.className = 'bubble';
+  const leftUrl = swap ? taUrl : myUrl;
+  const rightUrl = swap ? myUrl : taUrl;
+  const leftName = swap ? taName : myName;
+  const rightName = swap ? myName : taName;
 
-  if (quote) {
-    const q = document.createElement('span');
-    q.className = 'quote-block';
-    q.textContent = quote;
-    bubble.appendChild(q);
-  }
-  bubble.appendChild(document.createTextNode(content));
-
-  if (sender === 'me' && load('read_receipt', true)) {
-    const readMark = document.createElement('div');
-    readMark.className = 'read-mark unread';
-    readMark.style.display = 'none'; 
-    bubble.appendChild(readMark);
-  }
-
-  row.appendChild(avatar);
-  row.appendChild(bubble);
-  messagesEl.appendChild(row);
-
-  if (store !== false) {
-    const msgs = load('our_messages', []);
-    msgs.push({ type: 'text', sender, content, quote: quote || '', t: useT, msgId: row.dataset.msgId, read: false });
-    save('our_messages', msgs);
-  }
-}
-
-function addImage(sender, url, store, t) {
-  const row = document.createElement('div');
-  row.className = 'msg-row ' + (sender === 'me' ? 'me' : 'ta');
-  row.dataset.msgId = Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-  row.dataset.sender = sender;
-  const useT = t || Date.now();
-  row.dataset.t = useT;
-
-  const avatar = buildAvatar(sender);
-  const img = document.createElement('img');
-  img.src = url;
-  img.style.maxWidth = '120px';
-  img.style.maxHeight = '120px';
-  img.style.borderRadius = '8px';
-
-  row.appendChild(avatar);
-  row.appendChild(img);
-  messagesEl.appendChild(row);
-
-  if (store !== false) {
-    const msgs = load('our_messages', []);
-    msgs.push({ type: 'image', sender, url, t: useT, msgId: row.dataset.msgId });
-    save('our_messages', msgs);
-  }
-}
-
-function addVoiceMessage(sender, voiceId, name, duration, store, t) {
-  const row = document.createElement('div');
-  row.className = 'msg-row ' + (sender === 'me' ? 'me' : 'ta');
-  row.dataset.msgId = Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-  row.dataset.sender = sender;
-  const useT = t || Date.now();
-  row.dataset.t = useT;
-
-  const avatar = buildAvatar(sender);
-  const bubble = document.createElement('div');
-  bubble.className = 'voice-bubble';
-  bubble.dataset.voiceId = voiceId;
-  bubble.innerHTML = `
-    <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5 V19 L19 12 Z"></path></svg></div>
-    <div class="waves">${'<span></span>'.repeat(9)}</div>
-    <div class="duration">${escHtml(duration)}</div>
-  `;
-  bubble.onclick = (e) => { e.stopPropagation(); playVoice(bubble, voiceId); };
-  row.appendChild(avatar); row.appendChild(bubble);
-  messagesEl.appendChild(row);
-
-  if (store !== false) {
-    const msgs = load('our_messages', []);
-    msgs.push({ type: 'voice', sender, voiceId, name, duration, t: useT, msgId: row.dataset.msgId });
-    save('our_messages', msgs);
-  }
-}
-
-let currentAudio = null, currentAudioEl = null, currentAudioUrl = null;
-async function playVoice(bubbleEl, voiceId) {
-  const rec = await idbGet('voices', voiceId);
-  if (!rec) return;
-  if (currentAudioEl === bubbleEl && currentAudio) {
-    currentAudio.pause();
-    if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
-    bubbleEl.classList.remove('playing');
-    bubbleEl.querySelector('.play-btn').innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5 V19 L19 12 Z"></path></svg>';
-    currentAudio = null; currentAudioEl = null; currentAudioUrl = null;
-    return;
-  }
-  if (currentAudio) {
-    currentAudio.pause();
-    if (currentAudioEl) {
-      currentAudioEl.classList.remove('playing');
-      currentAudioEl.querySelector('.play-btn').innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5 V19 L19 12 Z"></path></svg>';
-    }
-    if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
-  }
-  currentAudioUrl = URL.createObjectURL(rec.blob);
-  currentAudio = new Audio(currentAudioUrl);
-  currentAudioEl = bubbleEl;
-  bubbleEl.classList.add('playing');
-  bubbleEl.querySelector('.play-btn').innerHTML = '<svg viewBox="0 0 24 24"><path d="M7 5 H10 V19 H7 Z"></path><path d="M14 5 H17 V19 H14 Z"></path></svg>';
-  currentAudio.onended = () => {
-    bubbleEl.classList.remove('playing');
-    bubbleEl.querySelector('.play-btn').innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5 V19 L19 12 Z"></path></svg>';
-    if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
-    currentAudio = null; currentAudioEl = null; currentAudioUrl = null;
-  };
-  currentAudio.play().catch(() => { bubbleEl.classList.remove('playing'); });
-}
-
-function addSystemTip(text, store, t) {
-  const sys = document.createElement('div');
-  sys.className = 'system-tip';
-  sys.textContent = text;
-  sys.dataset.sender = 'system';
-  const useT = t || Date.now();
-  sys.dataset.t = useT;
-  messagesEl.appendChild(sys);
-
-  if (store !== false) {
-    const msgs = load('our_messages', []);
-    msgs.push({ type: 'systemtip', text, t: useT });
-    save('our_messages', msgs);
-  }
-}
-
-function renderDistanceCard(m) {
-  const row = document.createElement('div');
-  row.className = 'msg-row ' + (m.sender === 'me' ? 'me' : 'ta');
-  row.dataset.msgId = m.msgId;
-  row.dataset.sender = m.sender;
-  row.dataset.t = m.t;
-  row.style.cssText = 'justify-content:center; max-width:100%; width:100%; padding-bottom:25px;';
-  
-  const card = document.createElement('div');
-  card.className = 'distance-wrap';
-  card.style.cssText = 'width:75%; max-width:280px; background:rgba(255,255,255,.65); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.8); border-radius:16px; padding:16px; text-align:center; box-shadow:0 4px 16px rgba(0,0,0,.06); cursor:pointer; position:relative;';
-  card.innerHTML = `
-    <div style="font-size:13px; color:#888; margin-bottom:8px;">📍 测距</div>
-    <div style="font-size:22px; font-weight:700; color:#333; line-height:1.2; margin-bottom:6px;">${m.distance} 米</div>
-    <div style="font-size:11px; color:#aaa;">点击查看</div>
-  `;
-  card.onclick = () => openDistancePopup(m);
-  row.appendChild(card);
-  messagesEl.appendChild(row);
-}
-
-function openDistancePopup(m) {
   const mask = document.createElement('div');
   mask.className = 'modal';
-  mask.style.zIndex = '9999';
-  const myA = load('my_avatar', '');
-  const taA = load('ta_avatar', '');
-  const myName = load('my_name', '我').charAt(0);
-  const taName = load('ta_name', 'TA').charAt(0);
-  const myAvatarHTML = myA ? `<div style="width:50px;height:50px;border-radius:50%;background:url(${myA}) center/cover;"></div>` : `<div style="width:50px;height:50px;border-radius:50%;background:#ccc;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;">${myName}</div>`;
-  const taAvatarHTML = taA ? `<div style="width:50px;height:50px;border-radius:50%;background:url(${taA}) center/cover;"></div>` : `<div style="width:50px;height:50px;border-radius:50%;background:#e8a33d;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;">${taName}</div>`;
-
+  mask.style.zIndex = '10010';
   mask.innerHTML = `
-    <div style="background:#fff; border-radius:20px; width:82%; max-width:320px; padding:24px; text-align:center; box-shadow:0 12px 40px rgba(0,0,0,0.12);">
-      <div style="font-size:15px; color:#666; margin-bottom:20px;">我们之间的距离</div>
-      <div style="display:flex; align-items:center; justify-content:center; gap:16px; margin-bottom:20px;">
-        ${myAvatarHTML}
-        <div style="flex:1; border-bottom:2px dashed #ddd; height:1px;"></div>
-        ${taAvatarHTML}
+    <style>
+      @keyframes distFloat {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-6px) scale(1.05); }
+      }
+      @keyframes distApproachL {
+        0% { transform: translateX(0); }
+        40%, 70% { transform: translateX(22px); }
+        100% { transform: translateX(0); }
+      }
+      @keyframes distApproachR {
+        0% { transform: translateX(0); }
+        40%, 70% { transform: translateX(-22px); }
+        100% { transform: translateX(0); }
+      }
+      @keyframes distWave {
+        0%, 100% { opacity: 0.35; transform: scaleX(0.85); }
+        50% { opacity: 1; transform: scaleX(1.1); }
+      }
+    </style>
+    <div style="background:#fff; border-radius:20px; padding:24px 20px; width:84%; max-width:320px; text-align:center; box-shadow:0 12px 36px rgba(0,0,0,0.16);">
+      <div style="font-size:16px; font-weight:600; color:#222; margin-bottom:18px;">正在测量你们的距离…</div>
+      <div style="display:flex; align-items:center; justify-content:center; gap:6px; height:86px; position:relative;">
+        <div style="width:52px; height:52px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); background:#e5e5e5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; color:#777; animation: distApproachL 1.4s ease-in-out infinite; ${leftUrl ? `background-image:url(${leftUrl});` : ''}">${leftUrl ? '' : leftName.charAt(0)}</div>
+        <div style="width:42px; height:24px; display:flex; align-items:center; justify-content:center; animation: distWave 1.1s ease-in-out infinite;">
+          <svg viewBox="0 0 44 24" width="42" height="22" fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round"><path d="M2 12 Q8 2 14 12 T26 12 T42 12"/></svg>
+        </div>
+        <div style="width:52px; height:52px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); background:#e5e5e5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; color:#777; animation: distApproachR 1.4s ease-in-out infinite, distFloat 1.4s ease-in-out infinite; ${rightUrl ? `background-image:url(${rightUrl});` : ''}">${rightUrl ? '' : rightName.charAt(0)}</div>
       </div>
-      <div style="font-size:32px; font-weight:bold; color:#333; margin-bottom:10px;">${m.distance} 米</div>
-      <div style="font-size:13px; color:#888; margin-bottom:24px;">“${m.text}”</div>
-      <button id="closeDistanceBtn" style="width:100%; padding:12px; background:#f0f0f0; color:#333; border:none; border-radius:12px; font-size:15px; font-weight:600; cursor:pointer;">关闭</button>
+      <div style="font-size:13px; color:#888; margin-top:10px;">用心感应彼此的距离，请稍候…</div>
     </div>
   `;
   document.body.appendChild(mask);
-  mask.querySelector('#closeDistanceBtn').onclick = () => mask.remove();
-  mask.onclick = (e) => { if(e.target === mask) mask.remove(); };
+
+  const delay = 2000 + Math.random() * 4000; // 2~6秒
+  setTimeout(() => {
+    mask.remove();
+    if (typeof callback === 'function') callback();
+  }, delay);
 }
 
+/* ============================================================
+   卡片渲染
+   ============================================================ */
 function renderSoulQA(record, t, msgId, sender) {
   const wrap = document.createElement('div');
   wrap.className = 'msg-row ' + (sender === 'me' ? 'me' : 'ta');
@@ -1674,12 +1438,33 @@ function renderMovieCard(m) {
   messagesEl.appendChild(row);
 }
 
+/* ===== refreshMessages（含每日第一条居中日期时间） ===== */
 function refreshMessages() {
   messagesEl.innerHTML = '';
   const msgs = load('our_messages', []);
   msgs.sort((a, b) => a.t - b.t);
 
+  // 找出每天第一条消息的 key(按日期) 与时间
+  const firstOfDay = new Map();
   msgs.forEach((m) => {
+    if (m.type === 'systemtip' || m.type === 'datedivider' || m.type === 'moviecard') return;
+    const d = new Date(m.t);
+    const key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    if (!firstOfDay.has(key)) firstOfDay.set(key, m);
+  });
+
+  // 记录每天第一次出现时的渲染对象
+  const insertedDays = new Set();
+
+  msgs.forEach((m) => {
+    const d = new Date(m.t);
+    const dayKey = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    // 如果是当天第一条，在渲染该条消息前插入居中日期时间
+    if (!insertedDays.has(dayKey) && firstOfDay.get(dayKey) === m) {
+      messagesEl.appendChild(createDayTimestamp(m.t));
+      insertedDays.add(dayKey);
+    }
+
     if (m.type === 'transfer') renderTransferCard(m);
     else if (m.type === 'image') addImage(m.sender, m.url, false, m.t);
     else if (m.type === 'text') addMessage(m.sender, m.content, m.quote, false, m.msgId, m.t);
@@ -1709,7 +1494,7 @@ function refreshMessages() {
     const msgId = row.dataset.msgId;
     const currentMsg = msgs.find(x => x.msgId === msgId);
 
-    // 电影卡片绝对不显示底部时间（因为卡片里已经有时间了）
+    // 电影卡片绝对不显示底部时间
     if (currentMsg && currentMsg.type === 'moviecard') return;
 
     let showTime = false;
@@ -1724,12 +1509,12 @@ function refreshMessages() {
       }
     }
 
-    // 灵魂问答、测距、转账、问卷等特殊卡片，强制保留时间，不受前后消息折叠影响
+    // 特殊卡片强制保留时间
     if (currentMsg && (currentMsg.type === 'soulqa' || currentMsg.type === 'distance' || currentMsg.type === 'transfer' || currentMsg.type === 'surveycard' || currentMsg.type === 'questioncard')) {
       showTime = true;
     }
 
-    // 测距卡片本身带有“点击查看”，不需要底部时间（但灵魂问答需要居中时间）
+    // 测距卡片不显示底部时间
     if (currentMsg && currentMsg.type === 'distance') {
        return; 
     }
@@ -1758,7 +1543,7 @@ function refreshMessages() {
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 </script>
-<!-- ★★★ 第 7 段 结束 ★★★ --><!-- ★★★ 第 8 段 开始 ★★★ -->
+<!-- ★★★ 第 6 段 结束 ★★★ -->/* ★★★ 第 7 段 开始 ★★★ */
 <script>
 /* ============================================================
    聊天发送 / 回复 / 抽卡 / 引用
@@ -1783,7 +1568,7 @@ function hideTyping() {
 
 function drawCardText() {
   const mainCards = cards.filter(c => (c.type || 'main') === 'main' && !c.blocked);
-  const emojiCards = cards.filter(c => c.type === 'emoji');
+  const emojiCards = cards.filter(c => c.type === 'emoji' && !c.blocked);
   const emojiProb = load('emoji_prob', 10);
   const roll = Math.random() * 100;
   if (emojiCards.length > 0 && roll < emojiProb) {
@@ -1824,9 +1609,8 @@ async function sendMessage() {
   inputEl.placeholder = '输入消息…';
   inputEl.classList.remove('quoting');
   
-  // 添加消息并记录时间戳
   addMessage('me', text, q || '', true);
-  refreshMessages(); // 刷新并重新渲染时间戳
+  refreshMessages();
   playSound('send');
 
   const rMin = load('reply_min', 1);
@@ -1857,7 +1641,7 @@ async function sendMessage() {
     }
   }
   hideTyping();
-  refreshMessages(); // 再次刷新以显示对方最后一条的时间
+  refreshMessages();
 }
 inputEl.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
 document.getElementById('sendBtn').onclick = sendMessage;
@@ -1880,78 +1664,48 @@ function markAllRead() {
 }
 
 /* ============================================================
-   测距功能 (替换搞怪)
+   测距功能（先加载动画，再出结果卡）
    ============================================================ */
 function triggerDistance() {
   document.getElementById('plusMenu').classList.add('hidden');
-  
-  const distance = (Math.random() * 2.5 + 0.5).toFixed(1); // 0.5 ~ 3.0
-  
-  const texts = [
-    "就在你身边", "就在你身后", "一抬头就能看到", 
-    "你转过头看看", "近得能听见你呼吸", 
-    "想一把抱住你", "一伸手就能够到", "你就在我心上"
-  ];
-  const text = texts[Math.floor(Math.random() * texts.length)];
-  
-  const record = {
-    type: 'distance',
-    sender: 'me',
-    distance: distance,
-    text: text,
-    t: Date.now(),
-    msgId: 'dist_' + Date.now()
-  };
-  
-  const msgs = load('our_messages', []);
-  msgs.push(record);
-  save('our_messages', msgs);
-  
-  if (!document.getElementById('chatPage').classList.contains('hidden')) {
-    refreshMessages();
+
+  if (typeof showDistanceLoading === 'function') {
+    showDistanceLoading(() => {
+      const distance = (Math.random() * 2.5 + 0.5).toFixed(1);
+      const texts = [
+        "就在你身边", "就在你身后", "一抬头就能看到",
+        "你转过头看看", "近得能听见你呼吸",
+        "想一把抱住你", "一伸手就能够到", "你就在我心上"
+      ];
+      const text = texts[Math.floor(Math.random() * texts.length)];
+
+      const record = {
+        type: 'distance',
+        sender: 'me',
+        distance: distance,
+        text: text,
+        t: Date.now(),
+        msgId: 'dist_' + Date.now()
+      };
+
+      const msgs = load('our_messages', []);
+      msgs.push(record);
+      save('our_messages', msgs);
+
+      if (!document.getElementById('chatPage').classList.contains('hidden')) {
+        refreshMessages();
+      }
+      playSound('send');
+    });
   }
-  playSound('send');
 }
 
 /* ============================================================
-   自动消息调度
+   自动消息定时器已停用（统一改走 checkOnlineEvents 在线时长触发）
    ============================================================ */
 let autoMsgTimer = null;
 function scheduleAutoMessage() {
-  const min = load('auto_msg_min', 1) * 60 * 1000;
-  const max = load('auto_msg_max', 5) * 60 * 1000;
-  const delay = min + Math.random() * (max - min);
-  clearTimeout(autoMsgTimer);
-  autoMsgTimer = setTimeout(async () => {
-    const giftProb = load('gift_prob', 0);
-    if (Math.random() * 100 < giftProb && typeof shopItems !== 'undefined' && shopItems.length > 0) {
-      const it = shopItems[Math.floor(Math.random() * shopItems.length)];
-      showTyping();
-      await new Promise(r => setTimeout(r, 800 + Math.random() * 1200));
-      hideTyping();
-      if (typeof taSendGift === 'function') taSendGift(it);
-      scheduleAutoMessage();
-      return;
-    }
-    const transProb = load('auto_trans_prob', 30);
-    if (Math.random() * 100 < transProb) {
-      const tMin = load('auto_trans_min', 5), tMax = load('auto_trans_max', 50);
-      const amount = tMin + Math.random() * (tMax - tMin);
-      if (typeof makeTaTransferCard === 'function') makeTaTransferCard(Math.round(amount * 100) / 100, '');
-    } else {
-      showTyping();
-      await new Promise(r => setTimeout(r, 800 + Math.random() * 1200));
-      hideTyping();
-      if (!tryTaVoiceReply()) {
-        const reply = drawCardText();
-        const quote = drawQuote();
-        addMessage('ta', reply, quote, true);
-        refreshMessages();
-        playSound('receive');
-      }
-    }
-    scheduleAutoMessage();
-  }, delay);
+  if (autoMsgTimer) { clearTimeout(autoMsgTimer); autoMsgTimer = null; }
 }
 
 /* ============================================================
@@ -2038,7 +1792,7 @@ function continueTalk() {
   if (btn) btn.addEventListener('click', () => showPage('homePage'));
 })();
 </script>
-<!-- ★★★ 第 8 段 结束 ★★★ --><!-- ★★★ 第 9 段 开始 ★★★ -->
+<!-- ★★★ 第 7 段 结束 ★★★ -->/* ★★★ 第 8 段 开始 ★★★ */
 <script>
 /* ============================================================
    灵魂问答（精美弹窗 + 持久化）
@@ -2217,7 +1971,6 @@ function pushMovieChat(sender, text) {
   renderMovieChat();
 }
 
-// 电影弹幕循环 (频率极低，不刷屏)
 function loopMovieChat() {
   clearTimeout(movieChatTimer);
   const vid = document.getElementById('movieVideo');
@@ -2226,7 +1979,6 @@ function loopMovieChat() {
     return;
   }
   
-  // 每 20~35 秒才发一句
   movieChatTimer = setTimeout(() => {
     if (vid && !vid.paused) {
       const mainCards = cards.filter(c => (c.type || 'main') === 'main' && !c.blocked);
@@ -2327,7 +2079,7 @@ function loopMovieChat() {
   }
 })();
 </script>
-<!-- ★★★ 第 9 段 结束 ★★★ --><!-- ★★★ 第 10 段 开始 ★★★ -->
+<!-- ★★★ 第 8 段 结束 ★★★ -->/* ★★★ 第 9 段 开始 ★★★ */
 <script>
 /* ============================================================
    转账功能
@@ -2491,17 +2243,19 @@ function openReceiveModal(transferId) {
 })();
 
 /* ============================================================
-   长按菜单
+   长按菜单 + 多选模式（四项：多选 / 引用 / 收藏 / 删除）
    ============================================================ */
 let longPressTarget = null;
 let longPressTimer = null;
+let multiSelectMode = false;
+let multiSelectedIds = new Set();
 
 function startLongPress(target) {
   longPressTarget = target;
   const menu = document.getElementById('longPressMenu');
   if (!menu) return;
   menu.classList.remove('hidden');
-  const bubble = target.querySelector('.bubble, .shop-card, .transfer-card, .voice-bubble, .survey-card-msg') || target;
+  const bubble = target.querySelector('.bubble, .shop-card, .transfer-card, .voice-bubble, .survey-card-msg, .distance-wrap, .soulqa-card') || target;
   const rect = bubble.getBoundingClientRect();
   const menuW = 240;
   let left = rect.left;
@@ -2514,11 +2268,55 @@ function hideLongPressMenu() {
   if (menu) menu.classList.add('hidden');
 }
 
+function updateMultiBar() {
+  const bar = document.getElementById('multiSelectBar');
+  const cnt = document.getElementById('msCount');
+  if (!bar) return;
+  if (!multiSelectMode) { bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  if (cnt) cnt.textContent = '已选 ' + multiSelectedIds.size + ' 条';
+  const favBtn = document.getElementById('msFavBtn');
+  const delBtn = document.getElementById('msDelBtn');
+  if (favBtn) favBtn.disabled = multiSelectedIds.size === 0;
+  if (delBtn) delBtn.disabled = multiSelectedIds.size === 0;
+}
+
+function enterMultiSelect(firstRow) {
+  multiSelectMode = true;
+  multiSelectedIds.clear();
+  if (firstRow && firstRow.dataset.msgId) {
+    multiSelectedIds.add(firstRow.dataset.msgId);
+    firstRow.classList.add('multi-selected');
+  }
+  updateMultiBar();
+}
+
+function exitMultiSelect() {
+  multiSelectMode = false;
+  multiSelectedIds.clear();
+  document.querySelectorAll('.msg-row.multi-selected').forEach(el => el.classList.remove('multi-selected'));
+  updateMultiBar();
+}
+
+function toggleMultiRow(row) {
+  if (!row || !row.dataset.msgId) return;
+  const id = row.dataset.msgId;
+  if (multiSelectedIds.has(id)) {
+    multiSelectedIds.delete(id);
+    row.classList.remove('multi-selected');
+  } else {
+    multiSelectedIds.add(id);
+    row.classList.add('multi-selected');
+  }
+  updateMultiBar();
+}
+
 document.addEventListener('touchstart', (e) => {
   const bubble = e.target.closest('.bubble, .shop-card, .transfer-card, .voice-bubble, .survey-card-msg, .soulqa-card, .distance-wrap');
   if (!bubble) return;
   const row = bubble.closest('.msg-row') || bubble.closest('.soulqa-wrap');
   if (!row) return;
+  if (multiSelectMode) return;
   clearTimeout(longPressTimer);
   longPressTimer = setTimeout(() => startLongPress(row), 500);
 }, { passive: true });
@@ -2530,6 +2328,7 @@ document.addEventListener('mousedown', (e) => {
   if (!bubble) return;
   const row = bubble.closest('.msg-row') || bubble.closest('.soulqa-wrap');
   if (!row) return;
+  if (multiSelectMode) return;
   clearTimeout(longPressTimer);
   longPressTimer = setTimeout(() => startLongPress(row), 500);
 });
@@ -2545,6 +2344,11 @@ document.querySelectorAll('#longPressMenu .lp-item').forEach(item => {
     const idx = msgs.findIndex(m => m.msgId === msgId);
     const m = idx >= 0 ? msgs[idx] : null;
     hideLongPressMenu();
+
+    if (act === 'multi') {
+      enterMultiSelect(longPressTarget);
+      return;
+    }
 
     if (m && m.type === 'voice') {
       if (act === 'quote') {
@@ -2562,14 +2366,6 @@ document.querySelectorAll('#longPressMenu .lp-item').forEach(item => {
       return;
     }
 
-    if (act === 'copy') {
-      let text = '';
-      if (m && m.type === 'text') text = m.content;
-      else if (m && m.type === 'shopcard') text = (m.title || '') + ' ' + (m.sub || '');
-      else if (m && m.type === 'transfer') text = '转账 ¥' + m.amount;
-      if (text && navigator.clipboard) navigator.clipboard.writeText(text).then(() => alert('已复制')).catch(() => alert('已复制：' + text));
-      else if (text) alert('已复制：' + text);
-    }
     if (act === 'quote') {
       if (!m) return;
       if (m.type === 'text') quoteTarget = (m.sender === 'me' ? '我：' : 'TA：') + m.content;
@@ -2601,8 +2397,48 @@ document.addEventListener('click', (e) => {
   if (lp && !lp.classList.contains('hidden') && !e.target.closest('#longPressMenu')) {
     lp.classList.add('hidden');
   }
+  // 多选模式下点消息行进行勾选/取消
+  if (multiSelectMode) {
+    const row = e.target.closest('.msg-row');
+    if (row) {
+      toggleMultiRow(row);
+      e.stopPropagation();
+    }
+  }
 });
 
+/* 多选底栏按钮 */
+(function bindMultiBar() {
+  const favBtn = document.getElementById('msFavBtn');
+  const delBtn = document.getElementById('msDelBtn');
+  const cancelBtn = document.getElementById('msCancelBtn');
+  if (cancelBtn) cancelBtn.onclick = () => exitMultiSelect();
+  if (favBtn) favBtn.onclick = () => {
+    if (multiSelectedIds.size === 0) return;
+    const msgs = load('our_messages', []);
+    const favs = load('our_favorites', []);
+    let added = 0;
+    msgs.forEach(m => {
+      if (multiSelectedIds.has(m.msgId)) {
+        let text = m.content || m.title || (m.type === 'transfer' ? ('转账 ¥' + m.amount) : '') || '';
+        if (text) { favs.push({ text, from: m.sender, t: Date.now() }); added++; }
+      }
+    });
+    save('our_favorites', favs);
+    alert('已收藏 ' + added + ' 条');
+    exitMultiSelect();
+  };
+  if (delBtn) delBtn.onclick = () => {
+    if (multiSelectedIds.size === 0) return;
+    if (!confirm('确定删除选中的 ' + multiSelectedIds.size + ' 条消息？')) return;
+    const msgs = load('our_messages', []).filter(m => !multiSelectedIds.has(m.msgId));
+    save('our_messages', msgs);
+    exitMultiSelect();
+    refreshMessages();
+  };
+})();
+
+/* 双击头像拍一拍 */
 document.addEventListener('dblclick', function(e) {
   const avatar = e.target.closest('.avatar');
   if (!avatar) return;
@@ -2618,7 +2454,7 @@ document.addEventListener('dblclick', function(e) {
   playSound('poke');
 });
 </script>
-<!-- ★★★ 第 10 段 结束 ★★★ --><!-- ★★★ 第 11 段 开始 ★★★ -->
+<!-- ★★★ 第 9 段 结束 ★★★ -->/* ★★★ 第 10 段 开始 ★★★ */
 <script>
 /* ============================================================
    字卡库
@@ -2801,72 +2637,216 @@ function loadCards() {
 }
 
 /* ============================================================
-   Emoji Tab
+   Emoji Tab（扩展：分类/搜索/修改/隐藏/删除）
    ============================================================ */
+let emojiCat = 'all';
+let emojiSearch = '';
+
 function bindEmojiTab() {
   const input = document.getElementById('emojiInput');
   const addBtn = document.getElementById('addEmojiBtn');
   if (addBtn) addBtn.onclick = () => {
     const text = input.value.trim();
     if (!text) return;
-    const lines = text.split('\n').map(l => l.trim()).filter(l => l);
-    lines.forEach(l => cards.push({ content: l, category: '', type: 'emoji' }));
+    const parsed = parseCards(text);
+    if (parsed.length === 0) return;
+    parsed.forEach(p => cards.push({ content: p.content, category: p.category, type: 'emoji', blocked: false }));
     save('our_cards', cards);
     input.value = '';
     loadEmojiList();
   };
+  const searchInput = document.getElementById('emojiSearchInput');
+  if (searchInput) searchInput.oninput = () => { emojiSearch = searchInput.value.trim(); loadEmojiList(); };
+  emojiCat = 'all';
   loadEmojiList();
 }
 
 function loadEmojiList() {
   const list = document.getElementById('emojiList');
+  const catsBox = document.getElementById('emojiCats');
   if (!list) return;
-  const emojis = cards.map((c, idx) => ({ ...c, _idx: idx })).filter(c => c.type === 'emoji');
-  if (emojis.length === 0) { list.innerHTML = '<div style="color:#999;font-size:13px;text-align:center;padding:20px 0;">还没有颜文字</div>'; return; }
+
+  let allEmojis = cards.map((c, idx) => ({ ...c, _idx: idx })).filter(c => c.type === 'emoji');
+  if (emojiSearch) allEmojis = allEmojis.filter(c => (c.content || '').includes(emojiSearch));
+
+  if (catsBox) {
+    const cats = new Set();
+    allEmojis.forEach(c => { if (c.category) cats.add(c.category); });
+    catsBox.innerHTML = '';
+
+    const allBtn = document.createElement('button');
+    allBtn.className = 'card-cat' + (emojiCat === 'all' ? ' active' : '');
+    allBtn.textContent = '全部';
+    allBtn.onclick = () => { emojiCat = 'all'; loadEmojiList(); };
+    catsBox.appendChild(allBtn);
+
+    const noBtn = document.createElement('button');
+    noBtn.className = 'card-cat' + (emojiCat === '未分类' ? ' active' : '');
+    noBtn.textContent = '未分类';
+    noBtn.onclick = () => { emojiCat = '未分类'; loadEmojiList(); };
+    catsBox.appendChild(noBtn);
+
+    cats.forEach(cat => {
+      const el = document.createElement('button');
+      el.className = 'card-cat' + (emojiCat === cat ? ' active' : '');
+      el.textContent = cat;
+      el.onclick = () => { emojiCat = cat; loadEmojiList(); };
+      catsBox.appendChild(el);
+    });
+  }
+
+  let filtered = allEmojis;
+  if (emojiCat === '未分类') filtered = filtered.filter(c => !c.category);
+  else if (emojiCat !== 'all') filtered = filtered.filter(c => c.category === emojiCat);
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div style="color:#999;font-size:13px;text-align:center;padding:20px 0;">还没有颜文字</div>';
+    return;
+  }
+
   list.innerHTML = '';
-  emojis.forEach(card => {
+  filtered.forEach(card => {
     const div = document.createElement('div');
     div.className = 'card-item';
+
+    const wrap = document.createElement('div');
+    wrap.style.flex = '1'; wrap.style.wordBreak = 'break-word';
     const s = document.createElement('div');
-    s.textContent = card.content; s.style.flex = '1';
-    const btn = document.createElement('button');
-    btn.textContent = '×';
-    btn.onclick = () => { cards.splice(card._idx, 1); save('our_cards', cards); loadEmojiList(); };
-    div.appendChild(s); div.appendChild(btn);
+    s.textContent = card.content;
+    s.style.fontSize = '14px';
+    s.style.color = card.blocked ? '#ccc' : '#333';
+    if (card.blocked) s.style.textDecoration = 'line-through';
+    wrap.appendChild(s);
+
+    if (card.category) {
+      const tag = document.createElement('span');
+      tag.textContent = card.category;
+      tag.style.cssText = 'display:inline-block;font-size:11px;color:#999;background:#f0f0f0;padding:2px 8px;border-radius:8px;margin-top:6px;';
+      wrap.appendChild(tag);
+    }
+
+    const btnGroup = document.createElement('div');
+    btnGroup.style.display = 'flex'; btnGroup.style.alignItems = 'center'; btnGroup.style.gap = '10px';
+
+    const eyeBtn = document.createElement('button');
+    eyeBtn.innerHTML = card.blocked
+      ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ccc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>'
+      : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+    eyeBtn.style.cssText = 'background:none; border:none; cursor:pointer; padding:4px;';
+    eyeBtn.onclick = (e) => {
+      e.stopPropagation();
+      cards[card._idx].blocked = !cards[card._idx].blocked;
+      save('our_cards', cards);
+      loadEmojiList();
+    };
+
+    const editBtn = document.createElement('button');
+    editBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
+    editBtn.style.cssText = 'background:none; border:none; cursor:pointer; padding:4px;';
+    editBtn.onclick = (e) => {
+      e.stopPropagation();
+      openTextInput('修改颜文字', card.content, (newContent) => {
+        if (newContent && newContent !== card.content) {
+          cards[card._idx].content = newContent;
+          save('our_cards', cards);
+          loadEmojiList();
+        }
+      });
+    };
+
+    const delBtn = document.createElement('button');
+    delBtn.innerHTML = '×';
+    delBtn.style.cssText = 'color:#e74c3c; font-size:20px; line-height:1; background:none; border:none; cursor:pointer; padding:4px;';
+    delBtn.onclick = (e) => {
+      e.stopPropagation();
+      cards.splice(card._idx, 1);
+      save('our_cards', cards);
+      loadEmojiList();
+    };
+
+    btnGroup.appendChild(eyeBtn); btnGroup.appendChild(editBtn); btnGroup.appendChild(delBtn);
+    div.appendChild(wrap); div.appendChild(btnGroup);
     list.appendChild(div);
   });
 }
 
 /* ============================================================
-   拍一拍 Tab
+   拍一拍 Tab（只输入后半段，前缀固定）
    ============================================================ */
 function bindPatTab() {
+  const taName = load('ta_name', 'TA');
+  const myName = load('my_name', '我');
   const patToTa = load('pat_to_ta', ['{我} 拍了拍 {TA}']);
   const patToMe = load('pat_to_me', ['{TA} 拍了拍 {我}']);
+
+  const prefixEl = document.getElementById('patToTaPrefix');
   const taInput = document.getElementById('patToTaInput');
-  if (taInput) taInput.value = patToTa[0] || '';
+  if (prefixEl) prefixEl.textContent = myName + ' 拍了拍 ';
+  if (taInput) {
+    // 去掉旧前缀，只留下后半段
+    const raw = patToTa[0] || '';
+    let suffix = raw;
+    const m = raw.match(/^\{我\}\s*拍了拍\s*\{TA\}\s*/);
+    if (m) suffix = raw.slice(m[0].length);
+    else {
+      const m2 = raw.match(/^.*?拍了拍\s*/);
+      if (m2) suffix = raw.slice(m2[0].length);
+    }
+    taInput.value = suffix;
+  }
+
   const listBox = document.getElementById('patToMeList');
   if (!listBox) return;
+
+  function stripPatPrefix(text) {
+    let s = String(text || '');
+    const m = s.match(/^\{TA\}\s*拍了拍\s*\{我\}\s*/);
+    if (m) return s.slice(m[0].length);
+    const m2 = s.match(/^.*?拍了拍\s*/);
+    if (m2) return s.slice(m2[0].length);
+    return s;
+  }
+
+  let patToMeSuffixes = patToMe.map(stripPatPrefix);
+
   function renderPatList() {
     listBox.innerHTML = '';
-    patToMe.forEach((text, idx) => {
+    patToMeSuffixes.forEach((text, idx) => {
       const div = document.createElement('div');
       div.className = 'pat-item';
-      div.innerHTML = `<input type="text" class="pat-input" value="${String(text).replace(/"/g, '&quot;')}"><button class="remove">×</button>`;
-      div.querySelector('.remove').onclick = () => { patToMe.splice(idx, 1); renderPatList(); };
+      const pre = document.createElement('span');
+      pre.className = 'pat-prefix';
+      pre.textContent = taName + ' 拍了拍 ';
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'pat-input';
+      inp.placeholder = '输入后面的话…';
+      inp.value = text;
+      inp.oninput = () => { patToMeSuffixes[idx] = inp.value; };
+      const rm = document.createElement('button');
+      rm.className = 'remove';
+      rm.textContent = '×';
+      rm.onclick = () => { patToMeSuffixes.splice(idx, 1); renderPatList(); };
+      div.appendChild(pre); div.appendChild(inp); div.appendChild(rm);
       listBox.appendChild(div);
     });
   }
   renderPatList();
+
   const addBtn = document.getElementById('addPatBtn');
-  if (addBtn) addBtn.onclick = () => { patToMe.push(''); renderPatList(); };
+  if (addBtn) addBtn.onclick = () => { patToMeSuffixes.push(''); renderPatList(); };
+
   const saveBtn = document.getElementById('savePatBtn');
   if (saveBtn) saveBtn.onclick = () => {
-    const toTa = document.getElementById('patToTaInput').value.trim();
-    save('pat_to_ta', toTa ? [toTa] : ['{我} 拍了拍 {TA}']);
-    const inputs = document.querySelectorAll('#patToMeList .pat-input');
+    const suffixToTa = document.getElementById('patToTaInput').value.trim();
+    const fullToTa = '{我} 拍了拍 {TA}' + (suffixToTa ? (' ' + suffixToTa) : '');
+    save('pat_to_ta', [fullToTa]);
+
     const list = [];
-    inputs.forEach(inp => { if (inp.value.trim()) list.push(inp.value.trim()); });
+    patToMeSuffixes.forEach(suf => {
+      const s = String(suf || '').trim();
+      if (s) list.push('{TA} 拍了拍 {我} ' + s);
+    });
     save('pat_to_me', list.length ? list : ['{TA} 拍了拍 {我}']);
     alert('已保存');
   };
@@ -2940,7 +2920,7 @@ function renderVoiceList() {
   });
 }
 </script>
-<!-- ★★★ 第 11 段 结束 ★★★ --><!-- ★★★ 第 12 段 开始 ★★★ -->
+<!-- ★★★ 第 10 段 结束 ★★★ -->/* ★★★ 第 11 段 开始 ★★★ */
 <script>
 /* ============================================================
    问卷题库 Tab（增删改查 + 预置 120 题）
@@ -3160,7 +3140,7 @@ function initDefaultQuestions() {
   localStorage.setItem('question_bank_inited', '1');
 }
 </script>
-<!-- ★★★ 第 12 段 结束 ★★★ --><!-- ★★★ 第 13 段 开始 ★★★ -->
+<!-- ★★★ 第 11 段 结束 ★★★ -->/* ★★★ 第 12 段 开始 ★★★ */
 <script>
 /* ============================================================
    朋友圈
@@ -3631,7 +3611,7 @@ function taPostMoment() {
   if (page && !page.classList.contains('hidden')) renderMomentsList();
 }
 </script>
-<!-- ★★★ 第 13 段 结束 ★★★ --><!-- ★★★ 第 14 段 开始 ★★★ -->
+<!-- ★★★ 第 12 段 结束 ★★★ -->/* ★★★ 第 13 段 开始 ★★★ */
 <script>
 /* ============================================================
    纪念日 (含三列滑动滚轮)
@@ -4018,7 +3998,7 @@ function taSendGift(it) {
   playSound('receive');
 }
 </script>
-<!-- ★★★ 第 14 段 结束 ★★★ --><!-- ★★★ 第 15 段 开始 ★★★ -->
+<!-- ★★★ 第 13 段 结束 ★★★ -->/* ★★★ 第 14 段 开始 ★★★ */
 <script>
 /* ============================================================
    信箱
@@ -4126,28 +4106,6 @@ function openMailRead(mailId) {
     playSound('send');
   };
 })();
-
-function triggerTaMail() {
-  const mainCards = cards.filter(c => (c.type || 'main') === 'main' && !c.blocked);
-  const content = mainCards.length > 0 ? mainCards[Math.floor(Math.random() * mainCards.length)].content : '想你了。';
-  const mails = load('our_mails', []);
-  mails.push({ id: Date.now() + '_' + Math.random().toString(36).slice(2, 6), direction: 'received', title: '', content, t: Date.now(), read: false });
-  save('our_mails', mails);
-  playSound('receive');
-  const page = document.getElementById('mailPage');
-  if (page && !page.classList.contains('hidden')) renderMailList();
-  addSystemTip('[💌] 收到了一封新信件', true);
-}
-
-function triggerTaGift() {
-  if (shopItems.length === 0) return;
-  const it = shopItems[Math.floor(Math.random() * shopItems.length)];
-  showTyping();
-  setTimeout(() => {
-    hideTyping();
-    taSendGift(it);
-  }, 1000 + Math.random() * 2000);
-}
 
 /* ============================================================
    问卷列表与作答
@@ -4368,7 +4326,7 @@ function autoAnswerSurvey(surveyId) {
       }
     } else answers.push([Math.floor(Math.random() * 2)]);
   });
-  const mainCards = cards.filter(c => (c.type || 'main') === 'main');
+  const mainCards = cards.filter(c => (c.type || 'main') === 'main' && !c.blocked);
   const note = mainCards.length > 0 ? mainCards[Math.floor(Math.random() * mainCards.length)].content : '';
   s.answered = true; s.answers = answers; s.note = note; s.answeredAt = Date.now();
   save('our_surveys', surveys);
@@ -4387,7 +4345,7 @@ function autoAnswerSurvey(surveyId) {
 }
 
 /* ============================================================
-   TA 主动发问卷
+   TA 主动发问卷（只从字卡库问卷题库抽题，和➕问卷完全隔离）
    ============================================================ */
 function triggerTaQuestion() {
   const bank = load('our_question_bank', []);
@@ -4498,7 +4456,7 @@ function openQuestionAnswer(qId) {
         }
       }
       q.answered = true;
-      const mainCards = cards.filter(c => (c.type || 'main') === 'main');
+      const mainCards = cards.filter(c => (c.type || 'main') === 'main' && !c.blocked);
       q.note = mainCards.length > 0 ? mainCards[Math.floor(Math.random() * mainCards.length)].content : '今天好累哦，抱抱我。';
       save('our_ta_questions_sent', qList);
 
@@ -4564,7 +4522,7 @@ function openSurveyAnswer(surveyId) {
   if (btn) btn.onclick = () => document.getElementById('surveyAnswerModal').classList.add('hidden');
 })();
 </script>
-<!-- ★★★ 第 15 段 结束 ★★★ --><!-- ★★★ 第 16 段 开始 ★★★ -->
+<!-- ★★★ 第 14 段 结束 ★★★ -->/* ★★★ 第 15 段 开始 ★★★ */
 <script>
 /* ============================================================
    音乐库
@@ -4937,7 +4895,7 @@ function openFloatCardFromDisc() {
   }
 })();
 </script>
-<!-- ★★★ 第 16 段 结束 ★★★ --><!-- ★★★ 第 17 段 开始 ★★★ -->
+<!-- ★★★ 第 15 段 结束 ★★★ -->/* ★★★ 第 16 段 开始 ★★★ */
 <script>
 /* ============================================================
    音乐播放器核心
@@ -5028,22 +4986,30 @@ async function playMusic(id, isSilent = false) {
   startTogetherTimer();
 }
 
+/* 播放器双头像（只换内容/位置内容，DOM 不动；跟随头像互换开关） */
 function updatePlayerAvatars() {
   const taUrl = load('ta_avatar', '');
   const myUrl = load('my_avatar', '');
   const taName = load('ta_name', 'TA');
   const myName = load('my_name', '我');
-  const pta = document.getElementById('playerTaAvatar');
-  const pma = document.getElementById('playerMyAvatar');
-  if (pta) {
-    if (taUrl) { pta.style.background = 'url(' + taUrl + ') center/cover no-repeat'; pta.textContent = ''; }
-    else { pta.style.background = '#e5e5e5'; pta.textContent = taName.charAt(0); }
-  }
-  if (pma) {
-    if (myUrl) { pma.style.background = 'url(' + myUrl + ') center/cover no-repeat'; pma.textContent = ''; }
-    else { pma.style.background = '#e5e5e5'; pma.textContent = myName.charAt(0); }
-  }
+  const swap = isAvatarSwapped();
+
+  const leftEl = document.getElementById('playerTaAvatar');
+  const rightEl = document.getElementById('playerMyAvatar');
+  if (!leftEl || !rightEl) return;
+
+  const leftUrl = swap ? myUrl : taUrl;
+  const rightUrl = swap ? taUrl : myUrl;
+  const leftName = swap ? myName : taName;
+  const rightName = swap ? taName : myName;
+
+  if (leftUrl) { leftEl.style.background = 'url(' + leftUrl + ') center/cover no-repeat'; leftEl.textContent = ''; }
+  else { leftEl.style.background = '#e5e5e5'; leftEl.textContent = leftName.charAt(0); }
+
+  if (rightUrl) { rightEl.style.background = 'url(' + rightUrl + ') center/cover no-repeat'; rightEl.textContent = ''; }
+  else { rightEl.style.background = '#e5e5e5'; rightEl.textContent = rightName.charAt(0); }
 }
+window.updatePlayerAvatars = updatePlayerAvatars;
 
 function updatePlayIcons(playing) {
   const playSvg = '<svg viewBox="0 0 24 24" id="musicPlayIcon"><path d="M8 5 V19 L19 12 Z"></path></svg>';
@@ -5119,7 +5085,7 @@ function toggleLoop() {
   const backBtn = document.getElementById('musicBackBtn');
   if (backBtn) backBtn.onclick = () => {
     showPage('musicLibraryPage');
-    loadMusicFromIDB(); // 重新加载列表数据，防止白屏
+    loadMusicFromIDB();
     if (musicAudio && !musicAudio.paused && musicFloatEnabled) showFloatDisc();
   };
   
@@ -5207,10 +5173,11 @@ function updateTogetherTime() {
 }
 
 /* ============================================================
-   通话
+   通话（来电先接听才计时；去电等接通才计时）
    ============================================================ */
 let callTimer = null;
 let callSeconds = 0;
+let callIncomingPending = false;
 
 function startCall(isIncoming = false) {
   const plusMenu = document.getElementById('plusMenu');
@@ -5243,14 +5210,21 @@ function startCall(isIncoming = false) {
     else { fav.style.background = '#444'; fav.textContent = taName.charAt(0); }
   }
 
+  clearInterval(callTimer);
+  callTimer = null;
   callSeconds = 0;
+  callIncomingPending = false;
   const callTime = document.getElementById('callTime');
   const callFloatTime = document.getElementById('callFloatTime');
   if (callTime) callTime.textContent = '00:00';
   if (callFloatTime) callFloatTime.textContent = '00:00';
 
+  const answerBtn = document.getElementById('callAnswerBtn');
+  const statusEl = document.getElementById('callStatus');
+
   if (!isIncoming) {
-    const statusEl = document.getElementById('callStatus');
+    // 我打给对方：等待对方接起，期间不计时
+    if (answerBtn) answerBtn.style.display = 'none';
     if (statusEl) statusEl.textContent = '正在呼叫...';
     setTimeout(() => {
       if (Math.random() < 0.1) {
@@ -5262,15 +5236,22 @@ function startCall(isIncoming = false) {
       }
     }, 3000 + Math.random() * 3000);
   } else {
-    connectCall();
+    // 对方打给我：先显示来电，必须点接听才开始计时
+    callIncomingPending = true;
+    if (statusEl) statusEl.textContent = '对方来电…';
+    if (answerBtn) answerBtn.style.display = 'flex';
   }
 }
 
 function connectCall() {
+  callIncomingPending = false;
+  const answerBtn = document.getElementById('callAnswerBtn');
+  if (answerBtn) answerBtn.style.display = 'none';
   const statusEl = document.getElementById('callStatus');
   if (statusEl) statusEl.textContent = '通话中';
   playSound('receive');
   clearInterval(callTimer);
+  callSeconds = 0;
   callTimer = setInterval(() => {
     callSeconds++;
     const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
@@ -5286,10 +5267,13 @@ function connectCall() {
 function endCall(showTip = true) {
   clearInterval(callTimer);
   callTimer = null;
+  callIncomingPending = false;
   const callPage = document.getElementById('callPage');
   const callFloat = document.getElementById('callFloat');
   if (callPage) callPage.classList.add('hidden');
   if (callFloat) callFloat.classList.add('hidden');
+  const answerBtn = document.getElementById('callAnswerBtn');
+  if (answerBtn) answerBtn.style.display = 'none';
   if (showTip) {
     const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
     const s = String(callSeconds % 60).padStart(2, '0');
@@ -5300,6 +5284,11 @@ function endCall(showTip = true) {
 }
 
 (function bindCallUI() {
+  const answerBtn = document.getElementById('callAnswerBtn');
+  if (answerBtn) answerBtn.onclick = () => {
+    if (callIncomingPending) connectCall();
+  };
+
   const hangup = document.getElementById('callHangupBtn');
   if (hangup) hangup.onclick = () => endCall(true);
   const floatHangup = document.getElementById('callFloatHangup');
@@ -5398,173 +5387,57 @@ function endCall(showTip = true) {
   document.addEventListener('mouseup', onEnd);
 })();
 </script>
-<!-- ★★★ 第 17 段 结束 ★★★ --><!-- ★★★ 第 18 段 开始 ★★★ -->
+<!-- ★★★ 第 16 段 结束 ★★★ -->/* ★★★ 第 17 段 开始 ★★★ */
 <script>
 /* ============================================================
-   在线主动互动触发器
-   ============================================================ */
-
-// 1. 朋友圈：发动态 / 点赞评论
-function triggerTaActivity() {
-  const all = load('our_moments', []);
-  const myMoments = all.filter(m => m.sender === 'me');
-  const roll = Math.random();
-  let doPost = false, doInteract = false;
-  
-  if (roll < 0.3) doPost = true;
-  else if (roll < 0.7) doInteract = true;
-  else { doPost = true; doInteract = true; }
-
-  if (doPost) {
-    setTimeout(() => { if (typeof taPostMoment === 'function') taPostMoment(); }, 2000 + Math.random() * 5000);
-  }
-
-  if (doInteract && myMoments.length > 0) {
-    myMoments.sort((a, b) => b.t - a.t);
-    const targetCount = Math.min(myMoments.length, 1 + Math.floor(Math.random() * 2));
-    for (let i = 0; i < targetCount; i++) {
-      setTimeout(() => {
-        if (typeof window.triggerTaMomentInteraction === 'function') window.triggerTaMomentInteraction(myMoments[i].id);
-      }, 3000 + Math.random() * 6000);
-    }
-  }
-}
-
-// 2. 通话
-function triggerTaCall() {
-  const callPage = document.getElementById('callPage');
-  if (callPage && callPage.classList.contains('hidden')) {
-    if (typeof startCall === 'function') startCall(true);
-  }
-}
-
-// 3. 礼物 (30 ~ 60 分钟)
-function triggerTaGift() {
-  if (typeof shopItems === 'undefined' || shopItems.length === 0) return;
-  const it = shopItems[Math.floor(Math.random() * shopItems.length)];
-  showTyping();
-  setTimeout(() => {
-    hideTyping();
-    if (typeof taSendGift === 'function') taSendGift(it);
-  }, 1000 + Math.random() * 2000);
-}
-
-// 4. 信件 (1 ~ 2 小时)
-function triggerTaMail() {
-  const mainCards = cards.filter(c => (c.type || 'main') === 'main' && !c.blocked);
-  const content = mainCards.length > 0 ? mainCards[Math.floor(Math.random() * mainCards.length)].content : '想你了。';
-  const mails = load('our_mails', []);
-  mails.push({ id: Date.now() + '_' + Math.random().toString(36).slice(2, 6), direction: 'received', title: '', content, t: Date.now(), read: false });
-  save('our_mails', mails);
-  playSound('receive');
-  const page = document.getElementById('mailPage');
-  if (page && !page.classList.contains('hidden')) renderMailList();
-  addSystemTip('[💌] 收到了一封新信件', true);
-  if (!document.getElementById('chatPage').classList.contains('hidden')) refreshMessages();
-}
-
-/* ============================================================
-   重写 checkOnlineEvents，接管所有基于在线时长的触发
-   ============================================================ */
-checkOnlineEvents = function() {
-  const totalOnline = load('total_online_time', 0);
-  
-  // 1. 朋友圈
-  if (load('moment_auto_on', true)) {
-    let mTrigger = load('moment_trigger_time', 0);
-    if (mTrigger === 0) {
-      save('moment_trigger_time', totalOnline + (30 + Math.random() * 30) * 60 * 1000);
-    } else if (totalOnline >= mTrigger) {
-      triggerTaActivity();
-      save('moment_trigger_time', 0);
-    }
-  }
-
-  // 2. 通话
-  if (load('call_auto_on', true)) {
-    let cTrigger = load('call_trigger_time', 0);
-    let cCount = load('call_trigger_count', 0);
-    if (cCount < 2) {
-      if (cTrigger === 0) {
-        save('call_trigger_time', totalOnline + (30 + Math.random() * 30) * 60 * 1000);
-      } else if (totalOnline >= cTrigger) {
-        triggerTaCall();
-        save('call_trigger_time', 0);
-        save('call_trigger_count', cCount + 1);
-      }
-    }
-  }
-
-  // 3. 问卷
-  if (load('question_auto_on', true)) {
-    let qTrigger = load('question_trigger_time', 0);
-    if (qTrigger === 0) {
-      save('question_trigger_time', totalOnline + (60 + Math.random() * 120) * 60 * 1000);
-    } else if (totalOnline >= qTrigger) {
-      if (typeof triggerTaQuestion === 'function') triggerTaQuestion();
-      save('question_trigger_time', 0);
-    }
-  }
-
-  // 4. 礼物 (30 ~ 60 分钟)
-  if (load('gift_auto_on', true)) {
-    let gTrigger = load('gift_trigger_time', 0);
-    if (gTrigger === 0) {
-      save('gift_trigger_time', totalOnline + (30 + Math.random() * 30) * 60 * 1000);
-    } else if (totalOnline >= gTrigger) {
-      triggerTaGift();
-      save('gift_trigger_time', 0);
-    }
-  }
-
-  // 5. 信箱 (1 ~ 2 小时)
-  if (load('mail_auto_on', false)) {
-    let mailTrigger = load('mail_trigger_time', 0);
-    if (mailTrigger === 0) {
-      const delayHrs = 1 + Math.random() * 1;
-      save('mail_trigger_time', totalOnline + delayHrs * 3600 * 1000);
-    } else if (totalOnline >= mailTrigger) {
-      triggerTaMail();
-      save('mail_trigger_time', 0); 
-    }
-  }
-};
-</script>
-<!-- ★★★ 第 18 段 结束 ★★★ --><!-- ★★★ 第 19 段 开始 ★★★ -->
-<script>
-/* ============================================================
-   首页资源应用
+   首页资源应用（含头像左右互换：只换内容，位置/结构完全不动）
    ============================================================ */
 function applyHomeAssets() {
-  const myA = document.getElementById('homeMyAvatar');
-  const taA = document.getElementById('homeTaAvatar');
-  const myNameEl = document.getElementById('homeMyName');
-  const taNameEl = document.getElementById('homeTaName');
   const myUrl = load('my_avatar', ''), taUrl = load('ta_avatar', '');
   const myName = load('my_name', '我'), taName = load('ta_name', 'TA');
+  const swap = isAvatarSwapped();
 
-  if (myA) {
-    if (myUrl) { myA.style.background = 'url(' + myUrl + ') center/cover no-repeat'; myA.textContent = ''; }
-    else { myA.style.background = '#e5e5e5'; myA.textContent = myName.charAt(0); }
-  }
-  if (taA) {
-    if (taUrl) { taA.style.background = 'url(' + taUrl + ') center/cover no-repeat'; taA.textContent = ''; }
-    else { taA.style.background = '#e5e5e5'; taA.textContent = taName.charAt(0); }
-  }
-  if (myNameEl) myNameEl.textContent = myName;
-  if (taNameEl) taNameEl.textContent = taName;
+  // 1) 首页顶部双头像（DOM 不动，只按互换状态填左右内容）
+  const topLeft = document.getElementById('homeTaAvatar');
+  const topRight = document.getElementById('homeMyAvatar');
+  const topLeftName = document.getElementById('homeTaName');
+  const topRightName = document.getElementById('homeMyName');
 
-  const talkMyA = document.getElementById('talkMyAvatar');
-  const talkTaA = document.getElementById('talkTaAvatar');
-  if (talkMyA) {
-    if (myUrl) { talkMyA.style.background = 'url(' + myUrl + ') center/cover no-repeat'; talkMyA.textContent = ''; }
-    else { talkMyA.style.background = '#e5e5e5'; talkMyA.textContent = myName.charAt(0); }
+  const topLeftUrl = swap ? myUrl : taUrl;
+  const topRightUrl = swap ? taUrl : myUrl;
+  const topLeftNm = swap ? myName : taName;
+  const topRightNm = swap ? taName : myName;
+
+  if (topLeft) {
+    if (topLeftUrl) { topLeft.style.background = 'url(' + topLeftUrl + ') center/cover no-repeat'; topLeft.textContent = ''; }
+    else { topLeft.style.background = '#e5e5e5'; topLeft.textContent = topLeftNm.charAt(0); }
   }
-  if (talkTaA) {
-    if (taUrl) { talkTaA.style.background = 'url(' + taUrl + ') center/cover no-repeat'; talkTaA.textContent = ''; }
-    else { talkTaA.style.background = '#e5e5e5'; talkTaA.textContent = taName.charAt(0); }
+  if (topRight) {
+    if (topRightUrl) { topRight.style.background = 'url(' + topRightUrl + ') center/cover no-repeat'; topRight.textContent = ''; }
+    else { topRight.style.background = '#e5e5e5'; topRight.textContent = topRightNm.charAt(0); }
+  }
+  if (topLeftName) topLeftName.textContent = topLeftNm;
+  if (topRightName) topRightName.textContent = topRightNm;
+
+  // 2) 首页下方气泡对话双头像（DOM 不动，只按互换状态填内容）
+  const talkLeft = document.getElementById('talkMyAvatar');   // 左气泡旁的圆
+  const talkRight = document.getElementById('talkTaAvatar');  // 右气泡旁的圆
+
+  const talkLeftUrl = swap ? taUrl : myUrl;
+  const talkRightUrl = swap ? myUrl : taUrl;
+  const talkLeftNm = swap ? taName : myName;
+  const talkRightNm = swap ? myName : taName;
+
+  if (talkLeft) {
+    if (talkLeftUrl) { talkLeft.style.background = 'url(' + talkLeftUrl + ') center/cover no-repeat'; talkLeft.textContent = ''; }
+    else { talkLeft.style.background = '#e5e5e5'; talkLeft.textContent = talkLeftNm.charAt(0); }
+  }
+  if (talkRight) {
+    if (talkRightUrl) { talkRight.style.background = 'url(' + talkRightUrl + ') center/cover no-repeat'; talkRight.textContent = ''; }
+    else { talkRight.style.background = '#e5e5e5'; talkRight.textContent = talkRightNm.charAt(0); }
   }
 }
+window.applyHomeAssets = applyHomeAssets;
 
 function applyHomeWallpaper() {
   const wp = load('home_wallpaper', '');
@@ -5640,7 +5513,7 @@ function updateHomeAnnivNum() {
 }
 
 /* ============================================================
-   首页入口绑定
+   首页入口绑定（商店→小游戏）
    ============================================================ */
 (function bindHomeEntries() {
   document.querySelectorAll('.home-grid-2x2 .home-item').forEach(item => {
@@ -5649,6 +5522,7 @@ function updateHomeAnnivNum() {
       if (key === 'wechat') showPage('chatPage');
       else if (key === 'moments') { showPage('momentsPage'); initMomentsPage(); }
       else if (key === 'music') showMusicLibrary();
+      else if (key === 'game') { if (typeof openGameMenu === 'function') openGameMenu(); }
       else if (key === 'shop') showShopPage(false);
     };
   });
@@ -5885,7 +5759,7 @@ window.addEventListener('load', () => {
   if (typeof startOnlineTicker === 'function') startOnlineTicker();
 });
 </script>
-<!-- ★★★ 第 19 段 结束 ★★★ --><!-- ★★★ 第 20 段 开始 ★★★ -->
+<!-- ★★★ 第 17 段 结束 ★★★ -->/* ★★★ 第 18 段 开始 ★★★ */
 <script>
 /* ============================================================
    收藏夹
@@ -6019,6 +5893,149 @@ function jumpToMessage(msgId) {
 })();
 
 /* ============================================================
+   小游戏（猜拳 + 抽签问答）
+   ============================================================ */
+const GAME_SLOT_LIST = [
+  { tag: '今日上上签', desc: '今天宜抱抱，忌熬夜；对方刚好也在想你。' },
+  { tag: '今日甜签', desc: '宜牵手散步，忌嘴硬；一句“我想你了”胜过千言万语。' },
+  { tag: '今日温柔签', desc: '宜贴贴，忌冷战；今晚适合说一句晚安。' },
+  { tag: '今日念你签', desc: '宜见面，忌胡思乱想；TA 今天会偷偷看你好几眼。' },
+  { tag: '今日好运签', desc: '宜撒娇，忌讲道理；买杯热奶茶会更开心。' },
+  { tag: '今日小确幸', desc: '宜听歌，忌emo；一起听一首歌就很甜。' }
+];
+
+let rpsScore = { win: 0, lose: 0, tie: 0 };
+
+function openGameMenu() {
+  const modal = document.getElementById('gameModal');
+  if (!modal) return;
+  modal.innerHTML = `
+    <div class="game-box">
+      <button class="game-close" id="gameCloseBtn">×</button>
+      <div class="game-title">小游戏</div>
+      <div class="game-menu-grid">
+        <div class="game-menu-card" data-game="rps">
+          <div class="game-menu-icon">✊✌️✋</div>
+          <div class="game-menu-name">猜拳</div>
+          <div class="game-menu-sub">和 TA 石头剪刀布</div>
+        </div>
+        <div class="game-menu-card" data-game="slot">
+          <div class="game-menu-icon">🎋</div>
+          <div class="game-menu-name">抽签问答</div>
+          <div class="game-menu-sub">今日宜忌 · 一句小签</div>
+        </div>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hidden');
+  const closeBtn = modal.querySelector('#gameCloseBtn');
+  if (closeBtn) closeBtn.onclick = () => modal.classList.add('hidden');
+  modal.querySelectorAll('.game-menu-card').forEach(card => {
+    card.onclick = () => {
+      const g = card.dataset.game;
+      if (g === 'rps') openRpsGame();
+      else if (g === 'slot') openSlotGame();
+    };
+  });
+  modal.onclick = (e) => { if (e.target === modal) modal.classList.add('hidden'); };
+}
+window.openGameMenu = openGameMenu;
+
+function openRpsGame() {
+  const modal = document.getElementById('gameModal');
+  if (!modal) return;
+  const opts = [
+    { key: 'rock', emoji: '✊', name: '石头' },
+    { key: 'scissor', emoji: '✌️', name: '剪刀' },
+    { key: 'paper', emoji: '✋', name: '布' }
+  ];
+  modal.innerHTML = `
+    <div class="game-box">
+      <button class="game-close" id="gameCloseBtn">×</button>
+      <div class="game-title">猜拳</div>
+      <div class="game-rps-choices">
+        ${opts.map(o => `<button class="game-rps-btn" data-rps="${o.key}">${o.emoji}</button>`).join('')}
+      </div>
+      <div class="game-rps-result" id="rpsResultBox" style="display:none;"></div>
+      <div class="game-rps-score" id="rpsScoreText">战绩：胜 ${rpsScore.win} · 负 ${rpsScore.lose} · 平 ${rpsScore.tie}</div>
+      <div class="game-btn-row">
+        <button class="game-btn-main" id="rpsAgainBtn" style="display:none;">再来一局</button>
+        <button class="game-btn-sub" id="rpsBackBtn">返回</button>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hidden');
+  const closeBtn = modal.querySelector('#gameCloseBtn');
+  if (closeBtn) closeBtn.onclick = () => modal.classList.add('hidden');
+  const backBtn = modal.querySelector('#rpsBackBtn');
+  if (backBtn) backBtn.onclick = () => openGameMenu();
+  const againBtn = modal.querySelector('#rpsAgainBtn');
+
+  modal.querySelectorAll('.game-rps-btn').forEach(btn => {
+    btn.onclick = () => {
+      const myKey = btn.dataset.rps;
+      const my = opts.find(o => o.key === myKey);
+      const ta = opts[Math.floor(Math.random() * opts.length)];
+      let verdict = '';
+      if (myKey === ta.key) { verdict = '平局'; rpsScore.tie++; }
+      else if ((myKey === 'rock' && ta.key === 'scissor') || (myKey === 'scissor' && ta.key === 'paper') || (myKey === 'paper' && ta.key === 'rock')) {
+        verdict = '你赢了'; rpsScore.win++;
+      } else {
+        verdict = 'TA 赢了'; rpsScore.lose++;
+      }
+      const resultBox = modal.querySelector('#rpsResultBox');
+      if (resultBox) {
+        resultBox.style.display = 'flex';
+        resultBox.innerHTML = `
+          <div class="game-rps-pick"><div class="game-rps-emoji">${my.emoji}</div><div class="game-rps-text">你 · ${my.name}</div></div>
+          <div style="color:#999;font-size:13px;">VS</div>
+          <div class="game-rps-pick"><div class="game-rps-emoji">${ta.emoji}</div><div class="game-rps-text">TA · ${ta.name}</div></div>
+        `;
+      }
+      const scoreEl = modal.querySelector('#rpsScoreText');
+      if (scoreEl) scoreEl.textContent = '战绩：胜 ' + rpsScore.win + ' · 负 ' + rpsScore.lose + ' · 平 ' + rpsScore.tie;
+      const vEl = modal.querySelector('.game-rps-verdict');
+      if (vEl) vEl.textContent = verdict;
+      else {
+        const v = document.createElement('div');
+        v.className = 'game-rps-verdict';
+        v.textContent = verdict;
+        resultBox.insertAdjacentElement('afterend', v);
+      }
+      if (againBtn) againBtn.style.display = '';
+    };
+  });
+  if (againBtn) againBtn.onclick = () => openRpsGame();
+}
+
+function openSlotGame() {
+  const modal = document.getElementById('gameModal');
+  if (!modal) return;
+  const pick = GAME_SLOT_LIST[Math.floor(Math.random() * GAME_SLOT_LIST.length)];
+  modal.innerHTML = `
+    <div class="game-box">
+      <button class="game-close" id="gameCloseBtn">×</button>
+      <div class="game-title">抽签问答</div>
+      <div class="game-slot-card">
+        <div class="game-slot-tag">${pick.tag}</div>
+        <div class="game-slot-desc">${pick.desc}</div>
+      </div>
+      <div class="game-btn-row">
+        <button class="game-btn-main" id="slotAgainBtn">再抽一签</button>
+        <button class="game-btn-sub" id="slotBackBtn">返回</button>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hidden');
+  const closeBtn = modal.querySelector('#gameCloseBtn');
+  if (closeBtn) closeBtn.onclick = () => modal.classList.add('hidden');
+  const backBtn = modal.querySelector('#slotBackBtn');
+  if (backBtn) backBtn.onclick = () => openGameMenu();
+  const againBtn = modal.querySelector('#slotAgainBtn');
+  if (againBtn) againBtn.onclick = () => openSlotGame();
+}
+
+/* ============================================================
    全局初始化
    ============================================================ */
 window.addEventListener('load', () => {
@@ -6043,4 +6060,4 @@ window.addEventListener('load', () => {
 <script src="settings.js"></script>
 </body>
 </html>
-<!-- ★★★ 第 20 段 结束 ★★★ -->
+<!-- ★★★ 第 18 段 结束 ★★★ -->
