@@ -6118,6 +6118,32 @@ window.addEventListener('load', () => {
     };
   }
 });
+ /* ★★★ 独立兜底（不依赖任何前面函数）★★★ */
+window.addEventListener('load', () => {
+  const back = document.getElementById('backHomeBtn');
+  if (back) back.onclick = function () {
+    document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+    document.getElementById('homePage').classList.remove('hidden');
+  };
+
+  const plus = document.getElementById('plusBtn');
+  const menu = document.getElementById('plusMenu');
+  if (plus && menu) plus.onclick = function () {
+    menu.classList.toggle('hidden');
+  };
+
+  const send = document.getElementById('sendBtn');
+  const inp = document.getElementById('input');
+  if (send && inp) send.onclick = function () {
+    const txt = inp.value.trim();
+    if (!txt) return;
+    inp.value = '';
+    const msgs = JSON.parse(localStorage.getItem('our_messages') || '[]');
+    msgs.push({ type: 'text', sender: 'me', content: txt, quote: '', read: false, msgId: Date.now() + '_' + Math.random().toString(36).slice(2, 8), t: Date.now() });
+    localStorage.setItem('our_messages', JSON.stringify(msgs));
+    alert('已发送，刷新页面可见');
+  };
+}); 
 </script>
 
 <script src="settings.js"></script>
