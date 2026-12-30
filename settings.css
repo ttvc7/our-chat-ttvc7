@@ -95,7 +95,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, 
 .msg-row.ta { align-self: flex-start; }
 .avatar { width: 38px; height: 38px; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: #fff; background: #576b95 center/cover no-repeat; }
 .msg-row.ta .avatar { background: #e8a33d; }
-.bubble { padding: 10px 14px; border-radius: 8px; font-size: 15px; line-height: 1.5; word-break: break-word; white-space: pre-wrap; position: relative; }
+.bubble { padding: 10px 14px; border-radius: 10px; font-size: 15px; line-height: 1.5; word-break: break-word; white-space: pre-wrap; position: relative; }
 .msg-row.me .bubble { background: #95ec69; color: #111; }
 .msg-row.ta .bubble { background: #fff; color: #111; }
 .quote-block { display: block; padding: 4px 8px; background: rgba(0,0,0,0.04); border-left: 3px solid #ccc; border-radius: 4px; font-size: 12px; color: #888; margin: 0 0 3px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -129,18 +129,20 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, 
 .plus-label { font-size: 13px; color: #666; }
 .plus-item:active .plus-icon { background: #eee; }
 /* ★★★ 完整 settings.css 第 1 段 结束 ★★★ *//* ★★★ 完整 settings.css 第 2 段 开始 ★★★ */
-
 /* ===== 朋友圈 ===== */
 .moment-header { position: relative; width: 100%; height: 260px; background: linear-gradient(135deg, #e8f0ff 0%, #d7e4f8 100%); background-size: cover; background-position: center; flex-shrink: 0; }
 .moment-header .avatar-block { position: absolute; right: 24px; bottom: -32px; display: flex; align-items: flex-start; gap: 10px; }
 .moment-header .avatar-block .avatar-name { font-size: 16px; color: #fff; font-weight: 800; line-height: 1; margin-top: 4px; max-width: 100px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: none; }
 .moment-header .avatar-block .avatar-img { width: 64px; height: 64px; border-radius: 14px; background: #ddd center/cover no-repeat; border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #666; box-shadow: 0 2px 8px rgba(0,0,0,0.1); flex-shrink: 0; }
-.moment-bg-tools { display: flex; justify-content: center; padding: 44px 16px 12px; background: #f5f5f5; flex-shrink: 0; }
-.moment-bg-tools button { background: rgba(255,255,255,0.95); border: 1px solid #eee; padding: 8px 20px; border-radius: 18px; font-size: 14px; color: #333; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+
+/* 换背景按钮：浮在背景图左下角，不再占整条高度 */
+.moment-bg-tools { position: absolute; left: 16px; bottom: 16px; padding: 0; background: transparent; z-index: 5; }
+.moment-bg-tools button { background: rgba(255,255,255,0.85); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.9); padding: 6px 14px; border-radius: 16px; font-size: 13px; color: #333; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
 .moment-divider { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 20px; background: #f5f5f5; flex-shrink: 0; position: relative; z-index: 5; }
 .moment-divider::before, .moment-divider::after { content: ""; flex: 1; height: 1px; background: #e0e0e0; }
 .moment-divider .divider-text { font-size: 13px; color: #999; flex-shrink: 0; }
-.moment-body { flex: 1; overflow-y: auto; padding: 10px 16px 100px; background: #f5f5f5; -webkit-overflow-scrolling: touch; }
+.moment-body { flex: 1; overflow-y: auto; padding: 6px 16px 100px; background: #f5f5f5; -webkit-overflow-scrolling: touch; }
 .moment-empty { text-align: center; padding: 60px 20px; color: #bbb; font-size: 14px; }
 .moment-card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
 .moment-card .head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
@@ -196,6 +198,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, 
 .moment-del-actions button { flex: 1; padding: 12px; border: none; border-radius: 12px; font-size: 15px; cursor: pointer; }
 .moment-del-actions .cancel { background: #f0f0f0; color: #333; }
 .moment-del-actions .ok { background: #222; color: #fff; }
+
+/* 朋友圈顶部返回与标题左对齐 */
+#momentsPage .chat-header { justify-content: flex-start; gap: 6px; }
+#momentsPage .chat-header > span { position: static; transform: none; max-width: none; text-align: left; margin-right: auto; }
 
 /* ===== 字卡库全屏页面 ===== */
 #cardPage { background: #f5f5f5; }
@@ -270,8 +276,15 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, 
 .modal-body { padding: 16px; overflow-y: auto; }
 .system-tip { align-self: center; font-size: 12px; color: #7a7a7a; background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); padding: 6px 16px; border-radius: 12px; margin: 4px 0; text-align: center; max-width: 80%; word-break: break-word; border: 0.5px solid rgba(255, 255, 255, 0.5); }
 .hidden { display: none !important; }
-/* ★★★ 完整 settings.css 第 2 段 结束 ★★★ *//* ★★★ 完整 settings.css 第 3 段 开始 ★★★ */
 
+/* 长按多选相关样式 */
+.msg-row.multi-selected { background: rgba(34,34,34,0.06); border-radius: 10px; }
+.msg-row.multi-selected .bubble,
+.msg-row.multi-selected .voice-bubble,
+.msg-row.multi-selected .shop-card,
+.msg-row.multi-selected .transfer-card,
+.msg-row.multi-selected .survey-card-msg { outline: 2px solid var(--theme-color); }
+/* ★★★ 完整 settings.css 第 2 段 结束 ★★★ *//* ★★★ 完整 settings.css 第 3 段 开始 ★★★ */
 /* ===== 问卷 ===== */
 .survey-item { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px; cursor: pointer; }
 .survey-item-title { font-size: 16px; font-weight: 600; color: #222; margin-bottom: 6px; }
@@ -470,7 +483,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, 
 .search-msg-time { font-size: 11px; color: #999; margin-right: 8px; }
 .msg-row.jump-highlight .bubble, .msg-row.jump-highlight .voice-bubble, .msg-row.jump-highlight .shop-card, .msg-row.jump-highlight .transfer-card { background: #d9d9d9 !important; transition: background 0.3s; }
 /* ★★★ 完整 settings.css 第 3 段 结束 ★★★ *//* ★★★ 完整 settings.css 第 4 段 开始 ★★★ */
-
 /* ===== 音乐库与播放器 ===== */
 #musicLibraryPage { background: #f5f5f5; }
 .music-float-toggle { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; background: #fff; border-bottom: 1px solid #f0f0f0; flex-shrink: 0; }
@@ -593,7 +605,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, 
 .call-float-hangup { width: 28px; height: 28px; border-radius: 50%; background: #e74c3c; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0; }
 .call-float-hangup svg { width: 14px; height: 14px; transform: rotate(135deg); }
 
-/* ===== 看电影（修复布局+防键盘+横屏抽屉） ===== */
+/* ===== 看电影 ===== */
 #moviePage { position: relative; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; background: #111; display: flex; flex-direction: column; }
 #moviePage .chat-header { flex-shrink: 0; }
 .movie-screen { width: 100%; height: 260px !important; flex-shrink: 0; background: #000; display: flex; align-items: center; justify-content: center; position: relative; z-index: 10; overflow: hidden; }
@@ -674,49 +686,39 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance
 .about-box .title { font-size: 18px; font-weight: 600; color: #111; margin-bottom: 4px; }
 .about-box .divider { color: #e0e0e0; margin: 10px 0; font-size: 12px; }
 
-/* ===== 终极新增：问答卡片、电影卡片、弹窗 ===== */
-.custom-light-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.95); background: #fff; border-radius: 14px; padding: 24px 20px 20px; width: 80%; max-width: 300px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); z-index: 10000; text-align: center; opacity: 0; pointer-events: none; transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-.custom-light-popup.show { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
-.custom-light-popup .close-x { position: absolute; top: 10px; right: 12px; font-size: 22px; color: #999; cursor: pointer; line-height: 1; padding: 4px; }
-.custom-light-popup .popup-text { font-size: 16px; color: #333; font-weight: 500; margin-top: 8px; line-height: 1.5; }
-.quiz-custom-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 10001; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
-.quiz-custom-modal.show { opacity: 1; pointer-events: auto; }
-.quiz-custom-card { background: #fff; border-radius: 16px; width: 86%; max-width: 340px; padding: 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); transform: scale(0.9); transition: transform 0.2s; }
-.quiz-custom-modal.show .quiz-custom-card { transform: scale(1); }
-.quiz-custom-title { font-size: 17px; font-weight: 600; color: #333; text-align: center; margin-bottom: 20px; line-height: 1.5; }
-.quiz-option-btn { display: block; width: 100%; padding: 14px 18px; margin-bottom: 12px; background: #f7f7f7; border: 2px solid transparent; border-radius: 12px; font-size: 15px; color: #333; text-align: left; cursor: pointer; transition: all 0.2s; }
-.quiz-option-btn:active { background: #eee; border-color: #222; }
-.quiz-result-view { text-align: center; }
-.quiz-result-view .pct { font-size: 48px; font-weight: bold; color: #e8a33d; margin: 10px 0; line-height: 1; }
-.quiz-result-view .desc { font-size: 14px; color: #999; margin-bottom: 24px; }
-.quiz-result-view .choices { display: flex; justify-content: center; gap: 16px; font-size: 14px; margin-bottom: 24px; color: #666; background: #fafafa; padding: 12px; border-radius: 10px; }
-.quiz-result-view .choices span { color: #333; font-weight: 600; }
-.quiz-accept-btn { width: 100%; padding: 14px; background: #222; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; }
-.quiz-msg-card { background: #fff; border-radius: 12px; padding: 16px; min-width: 240px; max-width: 85%; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #f0f0f0; }
-.quiz-msg-card .q-title { font-size: 12px; color: #e8a33d; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 4px; }
-.quiz-msg-card .q-text { font-size: 15px; color: #333; font-weight: 600; margin-bottom: 12px; line-height: 1.4; }
-.quiz-msg-card .q-choices { font-size: 13px; color: #666; line-height: 1.6; margin-bottom: 12px; }
-.quiz-msg-card .q-choices .me { color: #576b95; }
-.quiz-msg-card .q-choices .ta { color: #e8a33d; }
-.quiz-msg-card .q-score { background: #fff9f0; border-radius: 8px; padding: 10px; text-align: center; font-size: 18px; font-weight: bold; color: #e8a33d; border: 1px dashed #f5d4b3; }
-.quiz-msg-card .q-score span { font-size: 12px; font-weight: normal; color: #999; margin-left: 4px; }
-.movie-invite-card, .movie-result-card { background: #fff; border-radius: 14px; padding: 18px; width: 82%; min-width: 260px; min-height: 140px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); border: 1px solid #eee; display: flex; flex-direction: column; justify-content: center; }
-.movie-invite-card .mc-top, .movie-result-card .mc-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.movie-invite-card .mc-icon, .movie-result-card .mc-icon { width: 48px; height: 48px; border-radius: 12px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
-.movie-invite-card .mc-icon { background: #fff3e0; color: #f5a623; }
-.movie-result-card.agreed .mc-icon { background: #e8f5e9; color: #4caf50; }
-.movie-result-card.refused .mc-icon { background: #ffebee; color: #f44336; }
-.movie-invite-card .mc-title, .movie-result-card .mc-title { font-size: 16px; font-weight: 600; color: #111; }
-.movie-invite-card .mc-sub, .movie-result-card .mc-sub { font-size: 13px; color: #888; margin-top: 4px; }
-.movie-invite-card .mc-line, .movie-result-card .mc-line { height: 1px; background: #f5f5f5; margin: 12px 0; }
-.movie-invite-card .mc-foot, .movie-result-card .mc-foot { display: flex; justify-content: space-between; font-size: 12px; color: #999; }
-.movie-watch-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.95); background: #fff; border-radius: 16px; width: 78%; max-width: 300px; padding: 24px 20px; box-shadow: 0 12px 36px rgba(0,0,0,0.2); z-index: 10005; text-align: center; opacity: 0; pointer-events: none; transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 1px solid rgba(0,0,0,0.05); }
-.movie-watch-popup.show { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
-.movie-watch-popup .popup-title { font-size: 17px; font-weight: 600; color: #111; margin-bottom: 20px; }
-.movie-watch-popup .popup-actions { display: flex; gap: 12px; }
-.movie-watch-popup .popup-btn { flex: 1; padding: 12px 0; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; transition: background 0.2s; }
-.movie-watch-popup .btn-yes { background: #222; color: #fff; }
-.movie-watch-popup .btn-yes:active { background: #000; }
-.movie-watch-popup .btn-no { background: #f0f0f0; color: #333; }
-.movie-watch-popup .btn-no:active { background: #e0e0e0; }
+/* ===== 新增：小游戏弹窗、翻牌抽签、猜拳、长按多选底栏 ===== */
+.game-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 10020; display: flex; align-items: center; justify-content: center; }
+.game-modal.hidden { display: none !important; }
+.game-box { width: 86%; max-width: 340px; background: #fff; border-radius: 20px; padding: 22px 20px; box-shadow: 0 12px 40px rgba(0,0,0,0.2); position: relative; text-align: center; }
+.game-box .game-close { position: absolute; top: 12px; right: 14px; width: 28px; height: 28px; border-radius: 50%; border: none; background: #f3f3f3; color: #888; font-size: 18px; line-height: 1; cursor: pointer; }
+.game-title { font-size: 18px; font-weight: 700; color: #222; margin-bottom: 16px; }
+.game-menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+.game-menu-card { padding: 18px 10px; border-radius: 16px; background: #fafafa; border: 1.5px solid #eee; cursor: pointer; transition: transform 0.15s, background 0.15s; }
+.game-menu-card:active { transform: scale(0.96); background: #f2f2f2; }
+.game-menu-icon { font-size: 34px; margin-bottom: 8px; }
+.game-menu-name { font-size: 15px; font-weight: 600; color: #333; }
+.game-menu-sub { font-size: 12px; color: #999; margin-top: 4px; }
+.game-slot-tag { display: inline-block; padding: 4px 14px; border-radius: 20px; background: #f5f0e6; color: #b8860b; font-size: 13px; font-weight: 600; margin: 4px 0 12px; }
+.game-slot-desc { font-size: 14px; color: #444; line-height: 1.7; margin: 8px 0 18px; }
+.game-slot-card { background: linear-gradient(135deg,#fffdf8 0%,#f8f1e3 100%); border: 1px solid #efe2c8; border-radius: 16px; padding: 20px 16px; margin: 10px 0 18px; }
+.game-rps-choices { display: flex; justify-content: center; gap: 16px; margin: 14px 0 18px; }
+.game-rps-btn { width: 74px; height: 74px; border-radius: 50%; background: #f7f7f7; border: 2px solid #eee; font-size: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
+.game-rps-btn:active { transform: scale(0.92); border-color: #222; }
+.game-rps-result { display: flex; justify-content: center; align-items: center; gap: 18px; margin: 12px 0; font-size: 15px; color: #555; }
+.game-rps-pick { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.game-rps-emoji { font-size: 34px; }
+.game-rps-text { font-size: 13px; color: #888; }
+.game-rps-verdict { font-size: 18px; font-weight: 700; color: #222; margin: 10px 0 6px; }
+.game-rps-score { font-size: 13px; color: #999; margin-bottom: 16px; }
+.game-btn-row { display: flex; gap: 10px; justify-content: center; }
+.game-btn-main { padding: 10px 22px; border-radius: 12px; background: #222; color: #fff; border: none; font-size: 14px; font-weight: 600; cursor: pointer; }
+.game-btn-sub { padding: 10px 22px; border-radius: 12px; background: #f0f0f0; color: #333; border: none; font-size: 14px; cursor: pointer; }
+
+/* 长按多选底部操作栏 */
+.multi-select-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 320; background: #fff; border-top: 1px solid #eee; display: flex; align-items: center; justify-content: space-around; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -2px 12px rgba(0,0,0,0.08); }
+.multi-select-bar.hidden { display: none !important; }
+.multi-select-bar button { background: none; border: none; font-size: 14px; color: #333; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
+.multi-select-bar button.danger { color: #e74c3c; }
+.multi-select-bar button:disabled { color: #ccc; }
+.multi-select-bar .ms-count { font-size: 13px; color: #888; }
 /* ★★★ 完整 settings.css 第 4 段 结束 ★★★ */
