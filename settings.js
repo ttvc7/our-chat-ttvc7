@@ -1,48 +1,32 @@
 /* ★★★ settings.js 第 1 段 开始 ★★★ */
 (function() {
   // ==========================================
-  // 1. 注入全局自定义样式（气泡小角、浅灰白配色）
+  // 1. 注入全局自定义样式（气泡四角圆润、去掉小角、浅灰白配色）
   // ==========================================
   const styleInject = document.createElement('style');
   styleInject.textContent = `
-    /* 我的气泡：浅灰色 */
+    /* 我的气泡：浅灰色，四角圆润，像微信 */
     .msg-row.me .bubble, .msg-row.me .voice-bubble {
       background-color: #e8e8e8 !important;
       color: #111 !important;
-      border-radius: 10px;
+      border-radius: 10px !important;
       position: relative;
     }
-    /* 对方气泡：纯白色 */
+    /* 对方气泡：纯白色，四角圆润 */
     .msg-row.ta .bubble, .msg-row.ta .voice-bubble {
       background-color: #ffffff !important;
       color: #111 !important;
-      border-radius: 10px;
+      border-radius: 10px !important;
       position: relative;
       box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
-    
-    /* 我的气泡小角（指向右侧头像） */
-    .msg-row.me .bubble::after, .msg-row.me .voice-bubble::after {
-      content: "";
-      position: absolute;
-      right: -8px;
-      top: 14px;
-      width: 0; height: 0;
-      border-top: 6px solid transparent;
-      border-bottom: 6px solid transparent;
-      border-left: 8px solid #e8e8e8;
-    }
 
-    /* 对方气泡小角（指向左侧头像） */
+    /* 去掉气泡小角（彻底移除伪元素） */
+    .msg-row.me .bubble::after, .msg-row.me .voice-bubble::after,
     .msg-row.ta .bubble::after, .msg-row.ta .voice-bubble::after {
-      content: "";
-      position: absolute;
-      left: -8px;
-      top: 14px;
-      width: 0; height: 0;
-      border-top: 6px solid transparent;
-      border-bottom: 6px solid transparent;
-      border-right: 8px solid #ffffff;
+      content: none !important;
+      display: none !important;
+      border: none !important;
     }
 
     /* 隐藏已经作废的“允许搞怪”设置项（双保险） */
@@ -108,6 +92,7 @@
       }
     });
     if (typeof window.applyHomeAssets === 'function') window.applyHomeAssets();
+    if (typeof window.updatePlayerAvatars === 'function') window.updatePlayerAvatars();
   }
 
   function applyThemeColor(color) {
@@ -161,12 +146,9 @@
   // 注意：这段代码最后要保留 (function() { ... 的闭合，请等待第 2 段发完后再统一闭合！
 /* ★★★ settings.js 第 1 段 结束 ★★★ *//* ★★★ settings.js 第 2 段 开始 ★★★ */
   function renderChatTab(panel) {
-    const replyMin = load('reply_min', 1), replyMax = load('reply_max', 2);
     const delayMin = load('delay_min', 5), delayMax = load('delay_max', 15);
     const quoteProb = load('quote_prob', 30);
     const readReceipt = load('read_receipt', true), readStyle = load('read_style', 'icon'), readNoReply = load('read_no_reply', false);
-    
-    const transPool = load('trans_pool', [5.20, 13.14, 52.00, 99.99]);
 
     panel.innerHTML = `
       <div class="set-card">
@@ -217,7 +199,6 @@
     };
   }
 
-  /* ===== 音效 Tab 完整版（恢复你原来的） ===== */
   function renderSoundTab(panel) {
     const SOUND_PRESETS = {
       drop: '内置：清脆水滴',
@@ -601,38 +582,27 @@
   }
 
   function renderFeatureTab(panel) {
-    const mailOn = load('mail_auto_on', false);
-    const mailMin = load('mail_auto_min', 3);
-    const mailMax = load('mail_auto_max', 6);
+    const mailOn = load('mail_auto_on', true);
     const momentOn = load('moment_auto_on', true);
     const questionOn = load('question_auto_on', true);
     const callOn = load('call_auto_on', true);
-    
+    const msgOn = load('msg_auto_on', true);
+    const giftOn = load('gift_auto_on', true);
+    const swapOn = load('avatar_swap', false);
+
     panel.innerHTML = `
       <div class="set-card">
-        <div class="set-card-title">信箱</div>
+        <div class="set-card-title">主动互动开关</div>
+        <div class="set-row"><span class="label">对方自动发消息</span><input type="checkbox" id="msgAutoOn" ${msgOn ? 'checked' : ''}></div>
+        <div class="set-row"><span class="label">对方自动发朋友圈/点赞评论</span><input type="checkbox" id="momentAutoOn" ${momentOn ? 'checked' : ''}></div>
+        <div class="set-row"><span class="label">对方主动打电话</span><input type="checkbox" id="callAutoOn" ${callOn ? 'checked' : ''}></div>
+        <div class="set-row"><span class="label">对方主动发问卷</span><input type="checkbox" id="questionAutoOn" ${questionOn ? 'checked' : ''}></div>
+        <div class="set-row"><span class="label">对方主动送礼物</span><input type="checkbox" id="giftAutoOn" ${giftOn ? 'checked' : ''}></div>
         <div class="set-row"><span class="label">对方主动写信</span><input type="checkbox" id="mailAutoOn" ${mailOn ? 'checked' : ''}></div>
-        <div class="set-row"><span class="label">最短间隔（小时）</span><input type="number" id="mailAutoMin" value="${mailMin}" min="1" max="48"></div>
-        <div class="set-row"><span class="label">最长间隔（小时）</span><input type="number" id="mailAutoMax" value="${mailMax}" min="1" max="48"></div>
       </div>
       <div class="set-card">
-        <div class="set-card-title">朋友圈互动</div>
-        <div class="set-row">
-          <span class="label">自动发动态 / 点赞评论</span>
-          <input type="checkbox" id="momentAutoOn" ${momentOn ? 'checked' : ''}>
-        </div>
-      </div>
-      <div class="set-card">
-        <div class="set-card-title">主动互动</div>
-        <div class="set-row">
-          <span class="label">允许主动打电话</span>
-          <input type="checkbox" id="callAutoOn" ${callOn ? 'checked' : ''}>
-        </div>
-        <!-- 搞怪已被彻底删掉 -->
-        <div class="set-row">
-          <span class="label">允许发问卷</span>
-          <input type="checkbox" id="questionAutoOn" ${questionOn ? 'checked' : ''}>
-        </div>
+        <div class="set-card-title">头像与显示</div>
+        <div class="set-row"><span class="label">双方头像左右互换</span><input type="checkbox" id="avatarSwapOn" ${swapOn ? 'checked' : ''}></div>
       </div>
       <button class="set-btn" id="saveFeatureSettings">保存功能设置</button>
       <div class="set-card">
@@ -641,25 +611,29 @@
         <div class="set-row" id="openSearchBtn" style="cursor:pointer;">搜索聊天记录</div>
       </div>
     `;
-    
+
     panel.querySelector('#saveFeatureSettings').onclick = () => {
-      save('mail_auto_on', panel.querySelector('#mailAutoOn').checked);
-      const mn = parseInt(panel.querySelector('#mailAutoMin').value) || 3;
-      const mx = parseInt(panel.querySelector('#mailAutoMax').value) || 6;
-      save('mail_auto_min', Math.min(mn, mx));
-      save('mail_auto_max', Math.max(mn, mx));
+      save('msg_auto_on', panel.querySelector('#msgAutoOn').checked);
       save('moment_auto_on', panel.querySelector('#momentAutoOn').checked);
       save('call_auto_on', panel.querySelector('#callAutoOn').checked);
       save('question_auto_on', panel.querySelector('#questionAutoOn').checked);
-      
+      save('gift_auto_on', panel.querySelector('#giftAutoOn').checked);
+      save('mail_auto_on', panel.querySelector('#mailAutoOn').checked);
+      save('avatar_swap', panel.querySelector('#avatarSwapOn').checked);
+
+      save('msg_trigger_time', 0);
       save('moment_trigger_time', 0);
-      save('question_trigger_time', 0);
       save('call_trigger_time', 0);
       save('call_trigger_count', 0);
-      
+      save('question_trigger_time', 0);
+      save('gift_trigger_time', 0);
+      save('mail_trigger_time', 0);
+
       alert('已保存');
-      if (typeof scheduleAutoMail === 'function') scheduleAutoMail();
+      if (typeof window.applyHomeAssets === 'function') window.applyHomeAssets();
+      if (typeof window.updatePlayerAvatars === 'function') window.updatePlayerAvatars();
     };
+
     panel.querySelector('#openFavBtn').onclick = () => {
       document.getElementById('favModal').classList.remove('hidden');
       if (typeof window.renderFavList === 'function') window.renderFavList();
@@ -673,7 +647,7 @@
     panel.innerHTML = `
       <div class="set-card">
         <div class="set-card-title">备份与导出</div>
-        <p style="font-size:13px;color:#999;padding:6px 2px 12px;">只导出主字卡、Emoji、拍一拍、问卷题库。不包含语音和聊天记录。</p>
+        <p style="font-size:13px;color:#999;padding:6px 2px 12px;">只导出字卡库里的字卡（主字卡 + Emoji），按分类分组，一行一条。</p>
         <button class="btn-primary" id="exportBtn" style="margin:4px 0;">一键导出字卡库</button>
         <textarea class="css-area" id="backupArea" placeholder="点击上方导出后，内容会显示在这里，请复制保存" style="height:160px;margin-top:10px;"></textarea>
       </div>
@@ -687,17 +661,38 @@
         </div>
       </div>
     `;
-    
+
     panel.querySelector('#exportBtn').onclick = () => {
-      const data = {
-        mainCards: JSON.parse(localStorage.getItem('our_cards') || '[]'),
-        patToTa: localStorage.getItem('pat_to_ta') || '["{我} 拍了拍 {TA}"]',
-        patToMe: localStorage.getItem('pat_to_me') || '["{TA} 拍了拍 {我}"]',
-        questionBank: localStorage.getItem('our_question_bank') || '[]'
-      };
-      const jsonStr = JSON.stringify(data, null, 2);
-      panel.querySelector('#backupArea').value = jsonStr;
-      alert('已导出纯字卡库，请复制文本框内容');
+      const allCards = JSON.parse(localStorage.getItem('our_cards') || '[]');
+      const valid = allCards.filter(c => {
+        const t = c.type || 'main';
+        return (t === 'main' || t === 'emoji') && !c.blocked;
+      });
+
+      if (valid.length === 0) {
+        panel.querySelector('#backupArea').value = '';
+        alert('字卡库是空的，没有可导出的字卡');
+        return;
+      }
+
+      const groups = {};
+      valid.forEach(c => {
+        const cat = (c.category || '').trim() || '未分类';
+        if (!groups[cat]) groups[cat] = [];
+        groups[cat].push(c.content || '');
+      });
+
+      let out = '';
+      Object.keys(groups).forEach((cat, idx) => {
+        if (idx > 0) out += '\n';
+        out += '【' + cat + '】\n';
+        groups[cat].forEach(line => {
+          out += line + '\n';
+        });
+      });
+
+      panel.querySelector('#backupArea').value = out.trim();
+      alert('已导出字卡（按分类，一行一条），请复制文本框内容');
     };
   }
 
