@@ -21,7 +21,7 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
 
-    /* 去掉气泡小角（彻底移除伪元素） */
+    /* 去掉气泡小角 */
     .msg-row.me .bubble::after, .msg-row.me .voice-bubble::after,
     .msg-row.ta .bubble::after, .msg-row.ta .voice-bubble::after {
       content: none !important;
@@ -29,7 +29,6 @@
       border: none !important;
     }
 
-    /* 隐藏已经作废的“允许搞怪”设置项（双保险） */
     #prankAutoOn { display: none !important; }
   `;
   document.head.appendChild(styleInject);
@@ -143,7 +142,6 @@
     if (tab === 'other') return renderOtherTab(panel);
   }
 
-  // 注意：这段代码最后要保留 (function() { ... 的闭合，请等待第 2 段发完后再统一闭合！
 /* ★★★ settings.js 第 1 段 结束 ★★★ *//* ★★★ settings.js 第 2 段 开始 ★★★ */
   function renderChatTab(panel) {
     const delayMin = load('delay_min', 5), delayMax = load('delay_max', 15);
