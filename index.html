@@ -6086,6 +6086,38 @@ window.addEventListener('load', () => {
   if (typeof scheduleAutoMessage === 'function') scheduleAutoMessage();
   if (typeof startOnlineTicker === 'function') startOnlineTicker();
 });
+
+/* ★★★ 聊天页兜底：返回 / 发送 / 加号 ★★★ */
+window.addEventListener('load', () => {
+  const backBtn = document.getElementById('backHomeBtn');
+  if (backBtn) {
+    backBtn.onclick = () => {
+      document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+      const hp = document.getElementById('homePage');
+      if (hp) hp.classList.remove('hidden');
+    };
+  }
+
+  const sendBtn = document.getElementById('sendBtn');
+  const inp = document.getElementById('input');
+  if (sendBtn && inp) {
+    sendBtn.onclick = () => {
+      if (typeof sendMessage === 'function') sendMessage();
+    };
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && typeof sendMessage === 'function') sendMessage();
+    });
+  }
+
+  const plusBtn = document.getElementById('plusBtn');
+  const plusMenu = document.getElementById('plusMenu');
+  if (plusBtn && plusMenu) {
+    plusBtn.onclick = (e) => {
+      e.stopPropagation();
+      plusMenu.classList.toggle('hidden');
+    };
+  }
+});
 </script>
 
 <script src="settings.js"></script>
