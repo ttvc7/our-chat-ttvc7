@@ -32,7 +32,6 @@
   }
   .plus-menu.hidden { transform: none; opacity: 1; pointer-events: auto; }
   
-  /* 时间戳基础定位：靠右 */
   .msg-time-stamp {
     font-size: 11px;
     color: #999;
@@ -42,14 +41,7 @@
     pointer-events: none;
     right: 0; 
   }
-  
-  /* 对方的消息：强制靠左 */
-  .msg-row.ta .msg-time-stamp {
-    left: 0;
-    right: auto;
-  }
-  
-  /* 灵魂问答和测距：强制居中 */
+  .msg-row.ta .msg-time-stamp { left: 0; right: auto; }
   .soulqa-card .msg-time-stamp,
   .distance-wrap .msg-time-stamp {
     left: 50% !important;
@@ -57,7 +49,6 @@
     transform: translateX(-50%);
   }
 
-  /* 每天第一条消息中间的日期时间戳（可点击切换） */
   .day-first-timestamp {
     align-self: center;
     margin: 6px 0 10px;
@@ -71,22 +62,14 @@
     text-align: center;
   }
 
-  /* 电影原生全屏样式 */
-  #moviePage:fullscreen, #moviePage:-webkit-full-screen {
-    width: 100vw !important;
-    height: 100vh !important;
-    background: #000 !important;
-  }
+  #moviePage:fullscreen, #moviePage:-webkit-full-screen { width: 100vw !important; height: 100vh !important; background: #000 !important; }
   #moviePage:fullscreen .chat-header, #moviePage:-webkit-full-screen .chat-header { display: none !important; }
   #moviePage:fullscreen .movie-screen, #moviePage:-webkit-full-screen .movie-screen { height: 100vh !important; width: 100vw !important; }
   #moviePage:fullscreen .movie-screen video, #moviePage:-webkit-full-screen .movie-screen video { object-fit: contain !important; }
   #moviePage:fullscreen #movieChatBox, #moviePage:-webkit-full-screen #movieChatBox,
   #moviePage:fullscreen .chat-footer, #moviePage:-webkit-full-screen .chat-footer { display: none !important; }
-  
-  /* 退出全屏按钮 */
   #movieFsExitBtn {
-    display: none;
-    position: absolute; top: 20px; right: 20px;
+    display: none; position: absolute; top: 20px; right: 20px;
     width: 40px; height: 40px; border-radius: 50%;
     background: rgba(0,0,0,0.6); color: #fff;
     align-items: center; justify-content: center;
@@ -156,13 +139,14 @@
       <div class="anniv-num" id="homeAnnivNum">0</div>
     </div>
     <div class="home-chat-area" id="homeChatArea">
+      <!-- 默认位置：上面=对方，下面=我 -->
       <div class="home-chat-row">
-        <div class="home-chat-avatar" id="talkMyAvatar">我</div>
+        <div class="home-chat-avatar" id="talkLeftAvatar">TA</div>
         <div class="home-chat-bubble" id="talkMineBubble"><span class="placeholder">点击输入</span></div>
       </div>
       <div class="home-chat-row reverse">
         <div class="home-chat-bubble" id="talkTaBubble"><span class="placeholder">点击输入</span></div>
-        <div class="home-chat-avatar" id="talkTaAvatar">TA</div>
+        <div class="home-chat-avatar" id="talkRightAvatar">我</div>
       </div>
     </div>
   </div>
@@ -307,15 +291,12 @@
   <div class="menu-item" id="menuCards">字卡库</div>
 </div>
 
-<!-- 长按菜单（改为四项：多选/引用/收藏/删除） -->
 <div id="longPressMenu" class="long-press-menu hidden">
   <div class="lp-item" data-act="multi">多选</div><div class="lp-item" data-act="quote">引用</div><div class="lp-item" data-act="fav">收藏</div><div class="lp-item" data-act="del">删除</div>
 </div>
 
-<!-- 小游戏弹窗容器 -->
 <div id="gameModal" class="game-modal hidden"></div>
 
-<!-- 长按多选底部操作栏 -->
 <div id="multiSelectBar" class="multi-select-bar hidden">
   <span class="ms-count" id="msCount">已选 0 条</span>
   <button id="msFavBtn">收藏</button>
@@ -641,8 +622,8 @@
   </div>
   <div class="music-player-body">
     <div class="music-player-avatars" id="playerAvatars">
-      <div class="avatar-wrap"><div class="avatar-circle" id="playerTaAvatar">TA</div></div>
-      <div class="avatar-wrap"><div class="avatar-circle" id="playerMyAvatar">我</div></div>
+      <div class="avatar-wrap"><div class="avatar-circle" id="playerLeftAvatar">TA</div></div>
+      <div class="avatar-wrap"><div class="avatar-circle" id="playerRightAvatar">我</div></div>
     </div>
     <div class="music-player-together" id="musicTogetherText">TA就在你的身边，一起听了 0 分钟</div>
     <div class="music-disc-wrap">
@@ -708,7 +689,6 @@
   </div>
   <div class="call-bottom-actions">
     <button class="call-btn" id="callMuteBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg></button>
-    <!-- 来电/去电接听与挂断按钮，接听按钮默认隐藏 -->
     <button class="call-btn" id="callAnswerBtn" style="display:none; background:#07c160;"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></button>
     <button class="call-hangup" id="callHangupBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></button>
     <button class="call-btn" id="callBgBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></button>
@@ -829,7 +809,6 @@ function showPage(id) {
 /* ===== 日期时间格式化 & 两种格式切换工具 ===== */
 function pad2(n) { return String(n).padStart(2, '0'); }
 
-// 气泡下方小时间：6:30 PM / AM
 function formatTimestamp(t) {
   const d = new Date(t);
   let h = d.getHours();
@@ -840,19 +819,18 @@ function formatTimestamp(t) {
   return `${h}:${m} ${ampm}`;
 }
 
-// 完整日期(用于分割线)
 function formatDateFull(t) {
   const d = new Date(t);
   return `${d.getMonth() + 1}月${d.getDate()}日`;
 }
 
-// 每天第一条消息居中时间戳的两种格式
+/* 每天第一条消息居中时间戳：不带〔〕，纯文字 */
 function getDayStampText(t, mode) {
   const d = new Date(t);
   const hh = pad2(d.getHours());
   const mm = pad2(d.getMinutes());
   if (mode === 1) {
-    return `〔${d.getMonth() + 1}月${d.getDate()}日 ${hh}:${mm}〕`;
+    return `${d.getMonth() + 1}月${d.getDate()}日 ${hh}:${mm}`;
   }
   const today = new Date(); today.setHours(0,0,0,0);
   const target = new Date(d); target.setHours(0,0,0,0);
@@ -865,7 +843,7 @@ function getDayStampText(t, mode) {
     const week = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
     dayLabel = week[d.getDay()];
   }
-  return `〔${dayLabel} ${hh}:${mm}〕`;
+  return `${dayLabel} ${hh}:${mm}`;
 }
 
 function createDayTimestamp(t) {
@@ -908,7 +886,7 @@ function fmtTime(s) {
   return String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
 }
 
-/* ===== 全局头像位置互换（仅首页顶部、首页气泡、播放器、测距；只换内容不动位置） ===== */
+/* ===== 全局头像互换判断 ===== */
 function isAvatarSwapped() {
   return !!load('avatar_swap', false);
 }
@@ -995,10 +973,10 @@ setTimeout(() => {
 <!-- ★★★ 第 4 段 结束 ★★★ --><!-- ★★★ 第 5 段 开始 ★★★ -->
 <script>
 /* ============================================================
-   在线主动互动触发器（全部暂定 5 分钟测试）
+   在线主动互动触发器（全部按在线总时长，暂定 5 分钟测试）
    ============================================================ */
 
-// 1. 对方自动发消息（新增，按在线总时长触发）
+// 1. 对方自动发消息
 function triggerTaAutoMsg() {
   if (typeof showTyping === 'function') showTyping();
   setTimeout(() => {
@@ -1060,7 +1038,7 @@ function triggerTaGift() {
   }, 1000 + Math.random() * 2000);
 }
 
-// 5. 信件（民国风固定开头 + 11~29张随机字卡 + 署名日期）
+// 5. 信件（民国风固定开头 + 随机 11~29 张字卡 + 署名日期）
 function triggerTaMail() {
   const mainCards = cards.filter(c => (c.type || 'main') === 'main' && !c.blocked);
   const taName = load('ta_name', 'TA');
@@ -1074,7 +1052,7 @@ function triggerTaMail() {
 
   let content = opening + '\n\n';
   if (mainCards.length > 0) {
-    const count = 11 + Math.floor(Math.random() * 19); // 11 ~ 29
+    const count = 11 + Math.floor(Math.random() * 19); // 11 ~ 29 张
     const picked = [];
     for (let i = 0; i < count; i++) {
       picked.push(mainCards[Math.floor(Math.random() * mainCards.length)].content);
@@ -1097,13 +1075,13 @@ function triggerTaMail() {
 }
 
 /* ============================================================
-   重写 checkOnlineEvents，所有在线时长触发暂定 5 分钟
+   重写 checkOnlineEvents，统一按在线时长 5 分钟触发测试
    ============================================================ */
-checkOnlineEvents = function() {
+window.checkOnlineEvents = function() {
   const totalOnline = load('total_online_time', 0);
-  const TEST_DELAY = 5 * 60 * 1000; // 测试用：5分钟
+  const TEST_DELAY = 5 * 60 * 1000;
 
-  // 1. 对方自动发消息（新增）
+  // 1. 对方自动发消息
   if (load('msg_auto_on', true)) {
     let msgTrigger = load('msg_trigger_time', 0);
     if (msgTrigger === 0) {
@@ -1125,7 +1103,7 @@ checkOnlineEvents = function() {
     }
   }
 
-  // 3. 通话（最多触发2次）
+  // 3. 通话（最多 2 次）
   if (load('call_auto_on', true)) {
     let cTrigger = load('call_trigger_time', 0);
     let cCount = load('call_trigger_count', 0);
@@ -1175,6 +1153,7 @@ checkOnlineEvents = function() {
 };
 
 /* 停用旧定时器，避免和在线触发重复 */
+let autoMsgTimer = null;
 function scheduleAutoMessage() {
   if (autoMsgTimer) { clearTimeout(autoMsgTimer); autoMsgTimer = null; }
 }
@@ -1182,7 +1161,7 @@ function scheduleAutoMessage() {
 <!-- ★★★ 第 5 段 结束 ★★★ --><!-- ★★★ 第 6 段 开始 ★★★ -->
 <script>
 /* ============================================================
-   测距加载小面板（2~6秒随机，双头像靠拢跳动，再变结果卡）
+   测距加载小面板（2~6秒随机，双头像靠拢跳动，再出结果卡）
    ============================================================ */
 function showDistanceLoading(callback) {
   const swap = isAvatarSwapped();
@@ -1438,13 +1417,12 @@ function renderMovieCard(m) {
   messagesEl.appendChild(row);
 }
 
-/* ===== refreshMessages（含每日第一条居中日期时间） ===== */
+/* ===== refreshMessages（每日首条居中时间戳，无〔〕） ===== */
 function refreshMessages() {
   messagesEl.innerHTML = '';
   const msgs = load('our_messages', []);
   msgs.sort((a, b) => a.t - b.t);
 
-  // 找出每天第一条消息的 key(按日期) 与时间
   const firstOfDay = new Map();
   msgs.forEach((m) => {
     if (m.type === 'systemtip' || m.type === 'datedivider' || m.type === 'moviecard') return;
@@ -1453,13 +1431,11 @@ function refreshMessages() {
     if (!firstOfDay.has(key)) firstOfDay.set(key, m);
   });
 
-  // 记录每天第一次出现时的渲染对象
   const insertedDays = new Set();
 
   msgs.forEach((m) => {
     const d = new Date(m.t);
     const dayKey = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-    // 如果是当天第一条，在渲染该条消息前插入居中日期时间
     if (!insertedDays.has(dayKey) && firstOfDay.get(dayKey) === m) {
       messagesEl.appendChild(createDayTimestamp(m.t));
       insertedDays.add(dayKey);
@@ -1481,20 +1457,17 @@ function refreshMessages() {
 
   const rows = Array.from(messagesEl.children).filter(el => el.classList.contains('msg-row'));
   
-  // 清理所有旧时间戳
   rows.forEach(row => {
     const old = row.querySelector('.msg-time-stamp');
     if (old) old.remove();
   });
 
-  // 分配新时间戳
   rows.forEach((row, i) => {
     const sender = row.dataset.sender;
     const t = parseInt(row.dataset.t);
     const msgId = row.dataset.msgId;
     const currentMsg = msgs.find(x => x.msgId === msgId);
 
-    // 电影卡片绝对不显示底部时间
     if (currentMsg && currentMsg.type === 'moviecard') return;
 
     let showTime = false;
@@ -1509,12 +1482,10 @@ function refreshMessages() {
       }
     }
 
-    // 特殊卡片强制保留时间
     if (currentMsg && (currentMsg.type === 'soulqa' || currentMsg.type === 'distance' || currentMsg.type === 'transfer' || currentMsg.type === 'surveycard' || currentMsg.type === 'questioncard')) {
       showTime = true;
     }
 
-    // 测距卡片不显示底部时间
     if (currentMsg && currentMsg.type === 'distance') {
        return; 
     }
@@ -1525,7 +1496,6 @@ function refreshMessages() {
       
       let stampStr = formatTimestamp(t);
       
-      // 纯文字才带已读
       if (currentMsg && currentMsg.type === 'text' && sender === 'me' && load('read_receipt', true)) {
           stampStr += currentMsg.read ? ' 已读' : ' 未读';
       }
@@ -1543,7 +1513,7 @@ function refreshMessages() {
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 </script>
-<!-- ★★★ 第 6 段 结束 ★★★ -->/* ★★★ 第 7 段 开始 ★★★ */
+<!-- ★★★ 第 6 段 结束 ★★★ --><!-- ★★★ 第 7 段 开始 ★★★ -->
 <script>
 /* ============================================================
    聊天发送 / 回复 / 抽卡 / 引用
@@ -1701,7 +1671,7 @@ function triggerDistance() {
 }
 
 /* ============================================================
-   自动消息定时器已停用（统一改走 checkOnlineEvents 在线时长触发）
+   自动消息定时器已停用（统一走 checkOnlineEvents 在线时长触发）
    ============================================================ */
 let autoMsgTimer = null;
 function scheduleAutoMessage() {
@@ -1792,7 +1762,7 @@ function continueTalk() {
   if (btn) btn.addEventListener('click', () => showPage('homePage'));
 })();
 </script>
-<!-- ★★★ 第 7 段 结束 ★★★ -->/* ★★★ 第 8 段 开始 ★★★ */
+<!-- ★★★ 第 7 段 结束 ★★★ --><!-- ★★★ 第 8 段 开始 ★★★ -->
 <script>
 /* ============================================================
    灵魂问答（精美弹窗 + 持久化）
@@ -2079,7 +2049,7 @@ function loopMovieChat() {
   }
 })();
 </script>
-<!-- ★★★ 第 8 段 结束 ★★★ -->/* ★★★ 第 9 段 开始 ★★★ */
+<!-- ★★★ 第 8 段 结束 ★★★ --><!-- ★★★ 第 9 段 开始 ★★★ -->
 <script>
 /* ============================================================
    转账功能
@@ -2397,7 +2367,6 @@ document.addEventListener('click', (e) => {
   if (lp && !lp.classList.contains('hidden') && !e.target.closest('#longPressMenu')) {
     lp.classList.add('hidden');
   }
-  // 多选模式下点消息行进行勾选/取消
   if (multiSelectMode) {
     const row = e.target.closest('.msg-row');
     if (row) {
@@ -2407,7 +2376,6 @@ document.addEventListener('click', (e) => {
   }
 });
 
-/* 多选底栏按钮 */
 (function bindMultiBar() {
   const favBtn = document.getElementById('msFavBtn');
   const delBtn = document.getElementById('msDelBtn');
@@ -2454,7 +2422,7 @@ document.addEventListener('dblclick', function(e) {
   playSound('poke');
 });
 </script>
-<!-- ★★★ 第 9 段 结束 ★★★ -->/* ★★★ 第 10 段 开始 ★★★ */
+<!-- ★★★ 第 9 段 结束 ★★★ --><!-- ★★★ 第 10 段 开始 ★★★ -->
 <script>
 /* ============================================================
    字卡库
@@ -2504,7 +2472,7 @@ function bindMainTab() {
     if (!text) return;
     const parsed = parseCards(text);
     if (parsed.length === 0) { alert('请至少写一行内容'); return; }
-    parsed.forEach(p => cards.push({ content: p.content, category: p.category, type: 'main' }));
+    parsed.forEach(p => cards.push({ content: p.content, category: p.category, type: 'main', blocked: false }));
     save('our_cards', cards);
     input.value = '';
     loadCards();
@@ -2783,7 +2751,6 @@ function bindPatTab() {
   const taInput = document.getElementById('patToTaInput');
   if (prefixEl) prefixEl.textContent = myName + ' 拍了拍 ';
   if (taInput) {
-    // 去掉旧前缀，只留下后半段
     const raw = patToTa[0] || '';
     let suffix = raw;
     const m = raw.match(/^\{我\}\s*拍了拍\s*\{TA\}\s*/);
@@ -2920,7 +2887,7 @@ function renderVoiceList() {
   });
 }
 </script>
-<!-- ★★★ 第 10 段 结束 ★★★ -->/* ★★★ 第 11 段 开始 ★★★ */
+<!-- ★★★ 第 10 段 结束 ★★★ --><!-- ★★★ 第 11 段 开始 ★★★ -->
 <script>
 /* ============================================================
    问卷题库 Tab（增删改查 + 预置 120 题）
@@ -3140,7 +3107,7 @@ function initDefaultQuestions() {
   localStorage.setItem('question_bank_inited', '1');
 }
 </script>
-<!-- ★★★ 第 11 段 结束 ★★★ -->/* ★★★ 第 12 段 开始 ★★★ */
+<!-- ★★★ 第 11 段 结束 ★★★ --><!-- ★★★ 第 12 段 开始 ★★★ -->
 <script>
 /* ============================================================
    朋友圈
@@ -3611,7 +3578,7 @@ function taPostMoment() {
   if (page && !page.classList.contains('hidden')) renderMomentsList();
 }
 </script>
-<!-- ★★★ 第 12 段 结束 ★★★ -->/* ★★★ 第 13 段 开始 ★★★ */
+<!-- ★★★ 第 12 段 结束 ★★★ --><!-- ★★★ 第 13 段 开始 ★★★ -->
 <script>
 /* ============================================================
    纪念日 (含三列滑动滚轮)
@@ -3690,7 +3657,6 @@ function renderAnniv() {
     topEl.onclick = () => { setCur(getCur() - 1 < min ? max : getCur() - 1); refresh(); };
     botEl.onclick = () => { setCur(getCur() + 1 > max ? min : getCur() + 1); refresh(); };
     
-    // 滑动
     let startY = 0, startV = 0;
     curEl.addEventListener('touchstart', e => { startY = e.touches[0].clientY; startV = getCur(); }, {passive:true});
     curEl.addEventListener('touchmove', e => {
@@ -3998,7 +3964,7 @@ function taSendGift(it) {
   playSound('receive');
 }
 </script>
-<!-- ★★★ 第 13 段 结束 ★★★ -->/* ★★★ 第 14 段 开始 ★★★ */
+<!-- ★★★ 第 13 段 结束 ★★★ --><!-- ★★★ 第 14 段 开始 ★★★ -->
 <script>
 /* ============================================================
    信箱
@@ -4345,7 +4311,7 @@ function autoAnswerSurvey(surveyId) {
 }
 
 /* ============================================================
-   TA 主动发问卷（只从字卡库问卷题库抽题，和➕问卷完全隔离）
+   对方主动发问卷（只从字卡库问卷题库抽题）
    ============================================================ */
 function triggerTaQuestion() {
   const bank = load('our_question_bank', []);
@@ -4522,7 +4488,7 @@ function openSurveyAnswer(surveyId) {
   if (btn) btn.onclick = () => document.getElementById('surveyAnswerModal').classList.add('hidden');
 })();
 </script>
-<!-- ★★★ 第 14 段 结束 ★★★ -->/* ★★★ 第 15 段 开始 ★★★ */
+<!-- ★★★ 第 14 段 结束 ★★★ --><!-- ★★★ 第 15 段 开始 ★★★ -->
 <script>
 /* ============================================================
    音乐库
@@ -4895,7 +4861,7 @@ function openFloatCardFromDisc() {
   }
 })();
 </script>
-<!-- ★★★ 第 15 段 结束 ★★★ -->/* ★★★ 第 16 段 开始 ★★★ */
+<!-- ★★★ 第 15 段 结束 ★★★ --><!-- ★★★ 第 16 段 开始 ★★★ -->
 <script>
 /* ============================================================
    音乐播放器核心
@@ -4986,7 +4952,7 @@ async function playMusic(id, isSilent = false) {
   startTogetherTimer();
 }
 
-/* 播放器双头像（只换内容/位置内容，DOM 不动；跟随头像互换开关） */
+/* 播放器双头像（只换内容，不动位置；跟随头像互换开关） */
 function updatePlayerAvatars() {
   const taUrl = load('ta_avatar', '');
   const myUrl = load('my_avatar', '');
@@ -4994,8 +4960,8 @@ function updatePlayerAvatars() {
   const myName = load('my_name', '我');
   const swap = isAvatarSwapped();
 
-  const leftEl = document.getElementById('playerTaAvatar');
-  const rightEl = document.getElementById('playerMyAvatar');
+  const leftEl = document.getElementById('playerLeftAvatar');
+  const rightEl = document.getElementById('playerRightAvatar');
   if (!leftEl || !rightEl) return;
 
   const leftUrl = swap ? myUrl : taUrl;
@@ -5173,7 +5139,7 @@ function updateTogetherTime() {
 }
 
 /* ============================================================
-   通话（来电先接听才计时；去电等接通才计时）
+   通话（来电必须接听才计时，去电等对方接起才计时）
    ============================================================ */
 let callTimer = null;
 let callSeconds = 0;
@@ -5223,7 +5189,6 @@ function startCall(isIncoming = false) {
   const statusEl = document.getElementById('callStatus');
 
   if (!isIncoming) {
-    // 我打给对方：等待对方接起，期间不计时
     if (answerBtn) answerBtn.style.display = 'none';
     if (statusEl) statusEl.textContent = '正在呼叫...';
     setTimeout(() => {
@@ -5236,7 +5201,6 @@ function startCall(isIncoming = false) {
       }
     }, 3000 + Math.random() * 3000);
   } else {
-    // 对方打给我：先显示来电，必须点接听才开始计时
     callIncomingPending = true;
     if (statusEl) statusEl.textContent = '对方来电…';
     if (answerBtn) answerBtn.style.display = 'flex';
@@ -5252,13 +5216,15 @@ function connectCall() {
   playSound('receive');
   clearInterval(callTimer);
   callSeconds = 0;
+  const callTime = document.getElementById('callTime');
+  const callFloatTime = document.getElementById('callFloatTime');
+  if (callTime) callTime.textContent = '00:00';
+  if (callFloatTime) callFloatTime.textContent = '00:00';
   callTimer = setInterval(() => {
     callSeconds++;
     const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
     const s = String(callSeconds % 60).padStart(2, '0');
     const str = `${m}:${s}`;
-    const callTime = document.getElementById('callTime');
-    const callFloatTime = document.getElementById('callFloatTime');
     if (callTime) callTime.textContent = str;
     if (callFloatTime) callFloatTime.textContent = str;
   }, 1000);
@@ -5387,17 +5353,17 @@ function endCall(showTip = true) {
   document.addEventListener('mouseup', onEnd);
 })();
 </script>
-<!-- ★★★ 第 16 段 结束 ★★★ -->/* ★★★ 第 17 段 开始 ★★★ */
+<!-- ★★★ 第 16 段 结束 ★★★ --><!-- ★★★ 第 17 段 开始 ★★★ -->
 <script>
 /* ============================================================
-   首页资源应用（含头像左右互换：只换内容，位置/结构完全不动）
+   首页资源应用（含头像左右互换：只换内容，位置完全不动）
    ============================================================ */
 function applyHomeAssets() {
   const myUrl = load('my_avatar', ''), taUrl = load('ta_avatar', '');
   const myName = load('my_name', '我'), taName = load('ta_name', 'TA');
   const swap = isAvatarSwapped();
 
-  // 1) 首页顶部双头像（DOM 不动，只按互换状态填左右内容）
+  // 1) 首页顶部双头像（左=对方，右=我；互换时同步换内容，位置不动）
   const topLeft = document.getElementById('homeTaAvatar');
   const topRight = document.getElementById('homeMyAvatar');
   const topLeftName = document.getElementById('homeTaName');
@@ -5419,14 +5385,14 @@ function applyHomeAssets() {
   if (topLeftName) topLeftName.textContent = topLeftNm;
   if (topRightName) topRightName.textContent = topRightNm;
 
-  // 2) 首页下方气泡对话双头像（DOM 不动，只按互换状态填内容）
-  const talkLeft = document.getElementById('talkMyAvatar');   // 左气泡旁的圆
-  const talkRight = document.getElementById('talkTaAvatar');  // 右气泡旁的圆
+  // 2) 首页下方气泡对话双头像：默认上面/左=对方，下面/右=我；互换时同步换内容，位置不动
+  const talkLeft = document.getElementById('talkLeftAvatar');
+  const talkRight = document.getElementById('talkRightAvatar');
 
-  const talkLeftUrl = swap ? taUrl : myUrl;
-  const talkRightUrl = swap ? myUrl : taUrl;
-  const talkLeftNm = swap ? taName : myName;
-  const talkRightNm = swap ? myName : taName;
+  const talkLeftUrl = swap ? myUrl : taUrl;
+  const talkRightUrl = swap ? taUrl : myUrl;
+  const talkLeftNm = swap ? myName : taName;
+  const talkRightNm = swap ? taName : myName;
 
   if (talkLeft) {
     if (talkLeftUrl) { talkLeft.style.background = 'url(' + talkLeftUrl + ') center/cover no-repeat'; talkLeft.textContent = ''; }
@@ -5513,7 +5479,7 @@ function updateHomeAnnivNum() {
 }
 
 /* ============================================================
-   首页入口绑定（商店→小游戏）
+   首页入口绑定（四宫格小游戏）
    ============================================================ */
 (function bindHomeEntries() {
   document.querySelectorAll('.home-grid-2x2 .home-item').forEach(item => {
@@ -5738,28 +5704,8 @@ function closeStickerPanel() {
   });
 })();
 
-/* ============================================================
-   全局初始化
-   ============================================================ */
-window.addEventListener('load', () => {
-  if (typeof initDefaultQuestions === 'function') initDefaultQuestions();
-  cards = load('our_cards', []);
-  refreshMessages();
-  applyHomeAssets();
-  applyHomeWallpaper();
-  applyHomeQuote();
-  applyHomeTalks();
-  applyHomeBigCard();
-  updateHomeAnnivNum();
-  
-  const t = document.getElementById('taName');
-  if (t) t.textContent = load('ta_name', 'TA');
-  
-  if (typeof scheduleAutoMessage === 'function') scheduleAutoMessage();
-  if (typeof startOnlineTicker === 'function') startOnlineTicker();
-});
 </script>
-<!-- ★★★ 第 17 段 结束 ★★★ -->/* ★★★ 第 18 段 开始 ★★★ */
+<!-- ★★★ 第 17 段 结束 ★★★ --><!-- ★★★ 第 18 段 开始 ★★★ -->
 <script>
 /* ============================================================
    收藏夹
@@ -5893,7 +5839,7 @@ function jumpToMessage(msgId) {
 })();
 
 /* ============================================================
-   小游戏（猜拳 + 抽签问答）
+   小游戏（猜拳 + 抽签）
    ============================================================ */
 const GAME_SLOT_LIST = [
   { tag: '今日上上签', desc: '今天宜抱抱，忌熬夜；对方刚好也在想你。' },
@@ -5915,13 +5861,13 @@ function openGameMenu() {
       <div class="game-title">小游戏</div>
       <div class="game-menu-grid">
         <div class="game-menu-card" data-game="rps">
-          <div class="game-menu-icon">✊✌️✋</div>
+          <div class="game-menu-icon" style="font-size:28px;">✌️</div>
           <div class="game-menu-name">猜拳</div>
           <div class="game-menu-sub">和 TA 石头剪刀布</div>
         </div>
         <div class="game-menu-card" data-game="slot">
-          <div class="game-menu-icon">🎋</div>
-          <div class="game-menu-name">抽签问答</div>
+          <div class="game-menu-icon" style="font-size:28px;">🎋</div>
+          <div class="game-menu-name">抽签</div>
           <div class="game-menu-sub">今日宜忌 · 一句小签</div>
         </div>
       </div>
@@ -6015,7 +5961,7 @@ function openSlotGame() {
   modal.innerHTML = `
     <div class="game-box">
       <button class="game-close" id="gameCloseBtn">×</button>
-      <div class="game-title">抽签问答</div>
+      <div class="game-title">抽签</div>
       <div class="game-slot-card">
         <div class="game-slot-tag">${pick.tag}</div>
         <div class="game-slot-desc">${pick.desc}</div>
@@ -6036,7 +5982,7 @@ function openSlotGame() {
 }
 
 /* ============================================================
-   全局初始化
+   全局初始化（唯一一次，防止重复执行）
    ============================================================ */
 window.addEventListener('load', () => {
   if (typeof initDefaultQuestions === 'function') initDefaultQuestions();
