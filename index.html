@@ -1683,7 +1683,12 @@ async function sendMessage() {
   inputEl.placeholder = '输入消息…';
   inputEl.classList.remove('quoting');
 
-  addMessage('me', text, q || '', true);
+  try {
+    addMessage('me', text, q || '', true);
+  } catch (e) {
+    alert('发送出错：' + e.message);
+    return;
+  }
   refreshMessages();
   playSound('send');
 
@@ -1741,36 +1746,36 @@ function markAllRead() {
    测距功能（先加载动画，再出结果卡）
    ============================================================ */
 function triggerDistance() {
-  document.getElementById('plusMenu').classList.add('hidden');
+  const pm = document.getElementById('plusMenu');
+  if (pm) pm.classList.add('hidden');
+
+  const doFinish = () => {
+    const distance = (Math.random() * 2.5 + 0.5).toFixed(1);
+    const texts = [
+      "就在你身边", "就在你身后", "一抬头就能看到",
+      "你转过头看看", "近得能听见你呼吸",
+      "想一把抱住你", "一伸手就能够到", "你就在我心上"
+    ];
+    const text = texts[Math.floor(Math.random() * texts.length)];
+    const record = {
+      type: 'distance',
+      sender: 'me',
+      distance: distance,
+      text: text,
+      t: Date.now(),
+      msgId: 'dist_' + Date.now()
+    };
+    const msgs = load('our_messages', []);
+    msgs.push(record);
+    save('our_messages', msgs);
+    refreshMessages();
+    playSound('send');
+  };
 
   if (typeof showDistanceLoading === 'function') {
-    showDistanceLoading(() => {
-      const distance = (Math.random() *2.5 + 0.5).toFixed(1);
-      const texts = [
-        "就在你身边", "就在你身后", "一抬头就能看到",
-        "你转过头看看", "近得能听见你呼吸",
-        "想一把抱住你", "一伸手就能够到", "你就在我心上"
-      ];
-      const text = texts[Math.floor(Math.random() * texts.length)];
-
-      const record = {
-        type: 'distance',
-        sender: 'me',
-        distance: distance,
-        text: text,
-        t: Date.now(),
-        msgId: 'dist_' + Date.now()
-      };
-
-      const msgs = load('our_messages', []);
-      msgs.push(record);
-      save('our_messages', msgs);
-
-      if (!document.getElementById('chatPage').classList.contains('hidden')) {
-        refreshMessages();
-      }
-      playSound('send');
-    });
+    showDistanceLoading(doFinish);
+  } else {
+    doFinish();
   }
 }
 
@@ -1854,10 +1859,14 @@ function continueTalk() {
   showTyping();
   setTimeout(() => {
     hideTyping();
-    const reply = drawCardText();
-    addMessage('ta', reply, lastTa ? '你：' + lastTa : '', true);
-    refreshMessages();
-    playSound('receive');
+    try {
+      const reply = drawCardText();
+      addMessage('ta', reply, lastTa ? '你：' + lastTa : '', true);
+      refreshMessages();
+      playSound('receive');
+    } catch (e) {
+      alert('继续说出错：' + e.message);
+    }
   }, 800 + Math.random() * 1200);
 }
 
@@ -5929,9 +5938,9 @@ function jumpToMessage(msgId) {
 const GAME_SLOT_LIST = [
   { tag: '今日上上签', desc: '今天宜抱抱，忌熬夜；对方刚好也在想你。' },
   { tag: '今日甜签', desc: '宜牵手散步，忌嘴硬；一句“我想你了”胜过千言万语。' },
-  { tag: '今日温柔签', desc: '宜贴贴，忌冷战；今晚适合说一句晚安。' },
-  { tag: '今日念你签', desc: '宜见面，忌胡思乱想；TA 今天会偷偷看你好几眼。' },
-  { tag: '今日好运签', desc: '宜撒娇，忌讲道理；买杯热奶茶会更开心。' },
+  { tag: '今日温柔签', desc: '宜贴贴，忌冷战；对方就在你身边。' },
+  { tag: '今日念你签', desc: '宜见面，忌胡思乱想；TA 今天一直陪着你，看着你。' },
+  { tag: '今日好运签', desc: '宜撒娇，忌生气；买杯热奶茶会更开心。' },
   { tag: '今日小确幸', desc: '宜听歌，忌emo；一起听一首歌就很甜。' }
 ];
 
