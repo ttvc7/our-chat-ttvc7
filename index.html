@@ -6145,6 +6145,28 @@ window.addEventListener('load', () => {
     });
   }
 });
+/* ★★★ 诊断：抓发送/继续说/测距的报错 ★★★ */
+(function () {
+  const map = {
+    sendMessage: typeof sendMessage === 'function' ? () => sendMessage : null,
+    continueTalk: typeof continueTalk === 'function' ? () => continueTalk : null,
+    triggerDistance: typeof triggerDistance === 'function' ? () => triggerDistance : null,
+    refreshMessages: typeof refreshMessages === 'function' ? () => refreshMessages : null,
+    addMessage: typeof addMessage === 'function' ? () => addMessage : null
+  };
+  Object.keys(map).forEach((name) => {
+    const orig = map[name];
+    if (!orig) return;
+    window[name] = function (...args) {
+      try {
+        return orig.apply(this, args);
+      } catch (e) {
+        alert(name + ' 出错：' + e.message);
+        throw e;
+      }
+    };
+  });
+})();
 </script>
 
 <script src="settings.js"></script>
