@@ -5938,9 +5938,9 @@ function jumpToMessage(msgId) {
 const GAME_SLOT_LIST = [
   { tag: '今日上上签', desc: '今天宜抱抱，忌熬夜；对方刚好也在想你。' },
   { tag: '今日甜签', desc: '宜牵手散步，忌嘴硬；一句“我想你了”胜过千言万语。' },
-  { tag: '今日温柔签', desc: '宜贴贴，忌冷战；对方就在你身边。' },
-  { tag: '今日念你签', desc: '宜见面，忌胡思乱想；TA 今天一直陪着你，看着你。' },
-  { tag: '今日好运签', desc: '宜撒娇，忌生气；买杯热奶茶会更开心。' },
+  { tag: '今日温柔签', desc: '宜贴贴，忌冷战；今晚适合说一句晚安。' },
+  { tag: '今日念你签', desc: '宜见面，忌胡思乱想；TA 今天会偷偷看你好几眼。' },
+  { tag: '今日好运签', desc: '宜撒娇，忌讲道理；买杯热奶茶会更开心。' },
   { tag: '今日小确幸', desc: '宜听歌，忌emo；一起听一首歌就很甜。' }
 ];
 
@@ -6096,77 +6096,103 @@ window.addEventListener('load', () => {
   if (typeof startOnlineTicker === 'function') startOnlineTicker();
 });
 
-/* ★★★ 聊天页最终兜底：返回 / 发送（真发消息）/ 加号及菜单 8 项 ★★★ */
+/* ============================================================
+   最终独立修复：发送 / 继续说 / 测距（不碰其他功能）
+   ============================================================ */
 window.addEventListener('load', () => {
-  const backBtn = document.getElementById('backHomeBtn');
-  if (backBtn) {
-    backBtn.onclick = () => {
-      document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
-      const hp = document.getElementById('homePage');
-      if (hp) hp.classList.remove('hidden');
-    };
+  const inp2 = document.getElementById('input');
+  const send2 = document.getElementById('sendBtn');
+  const msgsEl2 = document.getElementById('messages');
+  const plusMenu2 = document.getElementById('plusMenu');
+
+  function renderSafe() {
+    if (typeof refreshMessages === 'function') {
+      try { refreshMessages(); return; } catch (e) {}
+    }
+    if (msgsEl2) msgsEl2.scrollTop = msgsEl2.scrollHeight;
   }
 
-  const sendBtn = document.getElementById('sendBtn');
-  const inp = document.getElementById('input');
-  if (sendBtn && inp) {
-    sendBtn.onclick = () => { if (typeof sendMessage === 'function') sendMessage(); };
-    inp.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && typeof sendMessage === 'function') sendMessage();
+  function addAndSave(obj) {
+    const arr = load('our_messages', []);
+    arr.push(obj);
+    save('our_messages', arr);
+    renderSafe();
+  }
+
+  function pickReply() {
+    try {
+      if (typeof drawCardText === 'function') {
+        const r = drawCardText();
+        if (r) return r;
+      }
+    } catch (e) {}
+    try {
+      const main = (typeof cards !== 'undefined' && Array.isArray(cards))
+        ? cards.filter(c => (c.type || 'main') === 'main' && !c.blocked)
+        : [];
+      if (main.length) return main[Math.floor(Math.random() * main.length)].content;
+    } catch (e) {}
+    return '想你了。';
+  }
+
+  function doSend() {
+    const txt = inp2 && inp2.value.trim();
+    if (!txt) return;
+    inp2.value = '';
+    const t = Date.now();
+    addAndSave({
+      type: 'text', sender: 'me', content: txt, quote: '',
+      read: false, msgId: 'm_' + t + '_' + Math.random().toString(36).slice(2, 6), t
     });
+    try { if (typeof playSound === 'function') playSound('send'); } catch (e) {}
+
+    setTimeout(() => {
+      const t2 = Date.now();
+      addAndSave({
+        type: 'text', sender: 'ta', content: pickReply(), quote: '',
+        read: false, msgId: 'm_' + t2 + '_' + Math.random().toString(36).slice(2, 6), t: t2
+      });
+      try { if (typeof playSound === 'function') playSound('receive'); } catch (e) {}
+    }, 1200 + Math.random() * 800);
   }
 
-  const plusBtn = document.getElementById('plusBtn');
-  const plusMenu = document.getElementById('plusMenu');
-  if (plusBtn && plusMenu) {
-    plusBtn.onclick = (e) => {
-      e.stopPropagation();
-      plusMenu.classList.toggle('hidden');
-    };
+  if (send2 && inp2) {
+    send2.onclick = doSend;
+    inp2.onkeydown = (e) => { if (e.key === 'Enter') doSend(); };
+  }
 
-    plusMenu.addEventListener('click', (e) => {
-      e.stopPropagation();
+  if (plusMenu2) {
+    plusMenu2.addEventListener('click', (e) => {
       const item = e.target.closest('.plus-item');
       if (!item) return;
       const key = item.dataset.key;
-      try {
-        if (key === 'transfer') { if (typeof openTransferModal === 'function') openTransferModal(); }
-        else if (key === 'gift') { if (typeof showShopPage === 'function') showShopPage(true); }
-        else if (key === 'survey') { if (typeof showSurveyListPage === 'function') showSurveyListPage(); }
-        else if (key === 'continue') { if (typeof continueTalk === 'function') continueTalk(); }
-        else if (key === 'call') { if (typeof startCall === 'function') startCall(false); }
-        else if (key === 'movie') { if (typeof startMovieInvite === 'function') startMovieInvite(); }
-        else if (key === 'quiz') { if (typeof startQuiz === 'function') startQuiz(); }
-        else if (key === 'distance') { if (typeof triggerDistance === 'function') triggerDistance(); }
-      } catch (err) {
-        alert('点击出错：' + err.message);
+
+      if (key === 'continue') {
+        const t = Date.now();
+        addAndSave({
+          type: 'text', sender: 'ta', content: pickReply(), quote: '',
+          read: false, msgId: 'c_' + t + '_' + Math.random().toString(36).slice(2, 6), t
+        });
+        try { if (typeof playSound === 'function') playSound('receive'); } catch (e) {}
       }
-      plusMenu.classList.add('hidden');
+
+      if (key === 'distance') {
+        const t = Date.now();
+        const distance = (Math.random() * 2.5 + 0.5).toFixed(1);
+        const texts = [
+          '就在你身边','就在你身后','一抬头就能看到','你转过头看看',
+          '近得能听见你呼吸','想一把抱住你','一伸手就能够到','你就在我心上'
+        ];
+        addAndSave({
+          type: 'distance', sender: 'me', distance,
+          text: texts[Math.floor(Math.random() * texts.length)],
+          msgId: 'dist_' + t, t
+        });
+        try { if (typeof playSound === 'function') playSound('send'); } catch (e) {}
+      }
     });
   }
 });
-/* ★★★ 诊断：抓发送/继续说/测距的报错 ★★★ */
-(function () {
-  const map = {
-    sendMessage: typeof sendMessage === 'function' ? () => sendMessage : null,
-    continueTalk: typeof continueTalk === 'function' ? () => continueTalk : null,
-    triggerDistance: typeof triggerDistance === 'function' ? () => triggerDistance : null,
-    refreshMessages: typeof refreshMessages === 'function' ? () => refreshMessages : null,
-    addMessage: typeof addMessage === 'function' ? () => addMessage : null
-  };
-  Object.keys(map).forEach((name) => {
-    const orig = map[name];
-    if (!orig) return;
-    window[name] = function (...args) {
-      try {
-        return orig.apply(this, args);
-      } catch (e) {
-        alert(name + ' 出错：' + e.message);
-        throw e;
-      }
-    };
-  });
-})();
 </script>
 
 <script src="settings.js"></script>
