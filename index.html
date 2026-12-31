@@ -6087,7 +6087,7 @@ window.addEventListener('load', () => {
   if (typeof startOnlineTicker === 'function') startOnlineTicker();
 });
 
-/* ★★★ 聊天页兜底：返回 / 发送 / 加号 ★★★ */
+/* ★★★ 聊天页最终兜底：返回 / 发送（真发消息）/ 加号及菜单 8 项 ★★★ */
 window.addEventListener('load', () => {
   const backBtn = document.getElementById('backHomeBtn');
   if (backBtn) {
@@ -6101,9 +6101,7 @@ window.addEventListener('load', () => {
   const sendBtn = document.getElementById('sendBtn');
   const inp = document.getElementById('input');
   if (sendBtn && inp) {
-    sendBtn.onclick = () => {
-      if (typeof sendMessage === 'function') sendMessage();
-    };
+    sendBtn.onclick = () => { if (typeof sendMessage === 'function') sendMessage(); };
     inp.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && typeof sendMessage === 'function') sendMessage();
     });
@@ -6116,34 +6114,28 @@ window.addEventListener('load', () => {
       e.stopPropagation();
       plusMenu.classList.toggle('hidden');
     };
+
+    plusMenu.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const item = e.target.closest('.plus-item');
+      if (!item) return;
+      const key = item.dataset.key;
+      try {
+        if (key === 'transfer') { if (typeof openTransferModal === 'function') openTransferModal(); }
+        else if (key === 'gift') { if (typeof showShopPage === 'function') showShopPage(true); }
+        else if (key === 'survey') { if (typeof showSurveyListPage === 'function') showSurveyListPage(); }
+        else if (key === 'continue') { if (typeof continueTalk === 'function') continueTalk(); }
+        else if (key === 'call') { if (typeof startCall === 'function') startCall(false); }
+        else if (key === 'movie') { if (typeof startMovieInvite === 'function') startMovieInvite(); }
+        else if (key === 'quiz') { if (typeof startQuiz === 'function') startQuiz(); }
+        else if (key === 'distance') { if (typeof triggerDistance === 'function') triggerDistance(); }
+      } catch (err) {
+        alert('点击出错：' + err.message);
+      }
+      plusMenu.classList.add('hidden');
+    });
   }
 });
- /* ★★★ 独立兜底（不依赖任何前面函数）★★★ */
-window.addEventListener('load', () => {
-  const back = document.getElementById('backHomeBtn');
-  if (back) back.onclick = function () {
-    document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
-    document.getElementById('homePage').classList.remove('hidden');
-  };
-
-  const plus = document.getElementById('plusBtn');
-  const menu = document.getElementById('plusMenu');
-  if (plus && menu) plus.onclick = function () {
-    menu.classList.toggle('hidden');
-  };
-
-  const send = document.getElementById('sendBtn');
-  const inp = document.getElementById('input');
-  if (send && inp) send.onclick = function () {
-    const txt = inp.value.trim();
-    if (!txt) return;
-    inp.value = '';
-    const msgs = JSON.parse(localStorage.getItem('our_messages') || '[]');
-    msgs.push({ type: 'text', sender: 'me', content: txt, quote: '', read: false, msgId: Date.now() + '_' + Math.random().toString(36).slice(2, 8), t: Date.now() });
-    localStorage.setItem('our_messages', JSON.stringify(msgs));
-    alert('已发送，刷新页面可见');
-  };
-}); 
 </script>
 
 <script src="settings.js"></script>
