@@ -1141,48 +1141,76 @@ setTimeout(() => {
 <!-- ★★★ 第 4 段 结束 ★★★ --><!-- ★★★ 第 5 段 开始 ★★★ -->
 <script>
 /* ============================================================
-   在线主动互动触发器（全部按在线总时长，暂定 5 分钟测试）
+   在线主动互动触发器（每次打开页面重新累计；开关控制）
    ============================================================ */
+(function initSessionOnlineTimer() {
+  // A 方案：每次打开页面从 0 重新累计本次在线时长与触发计数
+  save('total_online_time', 0);
+  save('msg_trigger_count', 0);
+  save('moment_trigger_count', 0);
+  save('gift_trigger_count', 0);
+  save('transfer_trigger_count', 0);
+  save('call_trigger_count', 0);
+  save('question_trigger_count', 0);
+  save('mail_trigger_count', 0);
+})();
 
+function randBetween(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+// 主动发消息：一次触发发 1～3 条
 function triggerTaAutoMsg() {
-  if (typeof showTyping === 'function') showTyping();
-  setTimeout(() => {
-    if (typeof hideTyping === 'function') hideTyping();
-    if (typeof tryTaVoiceReply === 'function' && tryTaVoiceReply()) {
-      if (typeof refreshMessages === 'function') refreshMessages();
-      return;
-    }
-    const reply = (typeof drawCardText === 'function') ? drawCardText() : '想你了。';
-    const quote = (typeof drawQuote === 'function') ? drawQuote() : '';
-    if (typeof addMessage === 'function') addMessage('ta', reply, quote, true);
-    if (typeof refreshMessages === 'function') refreshMessages();
-    if (typeof playSound === 'function') playSound('receive');
-  }, 800 + Math.random() * 1200);
-}
+  const totalOnline = load('total_online_time', 0);
+  const cnt = load('msg_trigger_count', 0);
+  const maxCnt = 2 + Math.floor(Math.random() * 3); // 本次会话 2～4 次
+  if (cnt >= maxCnt) return;
 
-function triggerTaActivity() {
-  const all = load('our_moments', []);
-  const myMoments = all.filter(m => m.sender === 'me');
-  const roll = Math.random();
-  let doPost = false, doInteract = false;
-  if (roll < 0.3) doPost = true;
-  else if (roll < 0.7) doInteract = true;
-  else { doPost = true; doInteract = true; }
-
-  if (doPost) {
-    setTimeout(() => { if (typeof taPostMoment === 'function') taPostMoment(); }, 2000 + Math.random() * 5000);
-  }
-  if (doInteract && myMoments.length > 0) {
-    myMoments.sort((a, b) => b.t - a.t);
-    const targetCount = Math.min(myMoments.length, 1 + Math.floor(Math.random() * 2));
-    for (let i = 0; i < targetCount; i++) {
+  const per = 1 + Math.floor(Math.random() * 3); // 每次 1～3 条
+  for (let n = 0; n < per; n++) {
+    setTimeout(() => {
+      if (typeof showTyping === 'function') showTyping();
       setTimeout(() => {
-        if (typeof window.triggerTaMomentInteraction === 'function') window.triggerTaMomentInteraction(myMoments[i].id);
-      }, 3000 + Math.random() * 6000);
+        if (typeof hideTyping === 'function') hideTyping();
+        if (typeof tryTaVoiceReply === 'function' && tryTaVoiceReply()) {
+          if (typeof refreshMessages === 'function') refreshMessages();
+          return;
+        }
+        const reply = (typeof drawCardText === 'function') ? drawCardText() : '想你了。';
+        const quote = (typeof drawQuote === 'function') ? drawQuote() : '';
+        if (typeof addMessage === 'function') addMessage('ta', reply, quote, true);
+        if (typeof refreshMessages === 'function') refreshMessages();
+        if (typeof playSound === 'function') playSound('receive');
+      }, 700 + Math.random() * 900);
+    }, n * 1200 + Math.random() * 400);
+  }
+  save('msg_trigger_count', cnt + 1);
+}
+
+// 朋友圈：一次触发 1～3 条动态 + 随机点赞评论
+function triggerTaActivity() {
+  const myMoments = load('our_moments', []).filter(m => m.sender === 'me');
+  const postCount = 1 + Math.floor(Math.random() * 3); // 1～3 条动态
+  for (let i = 0; i < postCount; i++) {
+    setTimeout(() => {
+      if (typeof taPostMoment === 'function') taPostMoment();
+    }, 1500 + i * 2500 + Math.random() * 2500);
+  }
+  // 点赞/评论随机
+  const interactCount = Math.min(myMoments.length, 1 + Math.floor(Math.random() * 2));
+  if (interactCount > 0) {
+    myMoments.sort((a, b) => b.t - a.t);
+    for (let i = 0; i < interactCount; i++) {
+      setTimeout(() => {
+        if (typeof window.triggerTaMomentInteraction === 'function') {
+          window.triggerTaMomentInteraction(myMoments[i].id);
+        }
+      }, 3000 + i * 3000 + Math.random() * 3000);
     }
   }
 }
 
+// 通话：对方主动打来（来电，需要接听才计时）
 function triggerTaCall() {
   const callPage = document.getElementById('callPage');
   if (callPage && callPage.classList.contains('hidden')) {
@@ -1190,6 +1218,7 @@ function triggerTaCall() {
   }
 }
 
+// 礼物：一次触发送 1 个
 function triggerTaGift() {
   if (typeof shopItems === 'undefined' || shopItems.length === 0) return;
   const it = shopItems[Math.floor(Math.random() * shopItems.length)];
@@ -1197,9 +1226,18 @@ function triggerTaGift() {
   setTimeout(() => {
     if (typeof hideTyping === 'function') hideTyping();
     if (typeof taSendGift === 'function') taSendGift(it);
-  }, 1000 + Math.random() * 2000);
+  }, 1000 + Math.random() * 1500);
 }
 
+// 转账：对方主动转一笔
+function triggerTaTransfer() {
+  const amount = 5.20 + Math.round(Math.random() * 2000) / 100;
+  if (typeof makeTaTransferCard === 'function') {
+    makeTaTransferCard(Math.round(amount * 100) / 100, '');
+  }
+}
+
+// 信件：民国风开头 + 11~29 张字卡 + 署名日期
 function triggerTaMail() {
   const mainCards = cards.filter(c => (c.type || 'main') === 'main' && !c.blocked);
   const taName = load('ta_name', 'TA');
@@ -1208,7 +1246,7 @@ function triggerTaMail() {
 
   let content = opening + '\n\n';
   if (mainCards.length > 0) {
-    const count = 11 + Math.floor(Math.random() * 19); // 11 ~ 29 张
+    const count = 11 + Math.floor(Math.random() * 19);
     const picked = [];
     for (let i = 0; i < count; i++) {
       picked.push(mainCards[Math.floor(Math.random() * mainCards.length)].content);
@@ -1230,54 +1268,72 @@ function triggerTaMail() {
   if (!document.getElementById('chatPage').classList.contains('hidden')) refreshMessages();
 }
 
+/* ============================================================
+   在线时长触发（A 方案：每次会话重新累计）
+   ============================================================ */
 window.checkOnlineEvents = function() {
   const totalOnline = load('total_online_time', 0);
-  const TEST_DELAY = 5 * 60 * 1000;
 
+  // 1. 主动发消息：10～30 分钟触发，本次会话 2～4 次，每次 1～3 条
   if (load('msg_auto_on', true)) {
-    let msgTrigger = load('msg_trigger_time', 0);
-    if (msgTrigger === 0) save('msg_trigger_time', totalOnline + TEST_DELAY);
-    else if (totalOnline >= msgTrigger) { triggerTaAutoMsg(); save('msg_trigger_time', 0); }
-  }
-
-  if (load('moment_auto_on', true)) {
-    let mTrigger = load('moment_trigger_time', 0);
-    if (mTrigger === 0) save('moment_trigger_time', totalOnline + TEST_DELAY);
-    else if (totalOnline >= mTrigger) { triggerTaActivity(); save('moment_trigger_time', 0); }
-  }
-
-  if (load('call_auto_on', true)) {
-    let cTrigger = load('call_trigger_time', 0);
-    let cCount = load('call_trigger_count', 0);
-    if (cCount < 2) {
-      if (cTrigger === 0) save('call_trigger_time', totalOnline + TEST_DELAY);
-      else if (totalOnline >= cTrigger) {
-        triggerTaCall();
-        save('call_trigger_time', 0);
-        save('call_trigger_count', cCount + 1);
+    const maxCnt = load('msg_session_max', 2 + Math.floor(Math.random() * 3));
+    if (load('msg_trigger_count', 0) < maxCnt) {
+      let t = load('msg_trigger_time', 0);
+      if (t === 0) {
+        save('msg_trigger_time', totalOnline + randBetween(10, 30) * 60 * 1000);
+      } else if (totalOnline >= t) {
+        triggerTaAutoMsg();
+        save('msg_trigger_time', 0);
       }
     }
   }
 
-  if (load('question_auto_on', true)) {
-    let qTrigger = load('question_trigger_time', 0);
-    if (qTrigger === 0) save('question_trigger_time', totalOnline + TEST_DELAY);
-    else if (totalOnline >= qTrigger) {
-      if (typeof triggerTaQuestion === 'function') triggerTaQuestion();
-      save('question_trigger_time', 0);
+  // 2. 朋友圈：10～60 分钟触发，每次 1～3 条动态 + 随机点赞评论
+  if (load('moment_auto_on', true)) {
+    let t = load('moment_trigger_time', 0);
+    if (t === 0) {
+      save('moment_trigger_time', totalOnline + randBetween(10, 60) * 60 * 1000);
+    } else if (totalOnline >= t) {
+      triggerTaActivity();
+      save('moment_trigger_time', 0);
     }
   }
 
-  if (load('gift_auto_on', true)) {
-    let gTrigger = load('gift_trigger_time', 0);
-    if (gTrigger === 0) save('gift_trigger_time', totalOnline + TEST_DELAY);
-    else if (totalOnline >= gTrigger) { triggerTaGift(); save('gift_trigger_time', 0); }
-  }
+  // 3. 礼物 / 转账 / 打电话 / 问卷：20～120 分钟，每项本次会话 1～5 次
+  const acts = [
+    { on: 'gift_auto_on', cntKey: 'gift_trigger_count', timeKey: 'gift_trigger_time', fn: triggerTaGift },
+    { on: 'transfer_auto_on', cntKey: 'transfer_trigger_count', timeKey: 'transfer_trigger_time', fn: triggerTaTransfer },
+    { on: 'call_auto_on', cntKey: 'call_trigger_count', timeKey: 'call_trigger_time', fn: triggerTaCall },
+    { on: 'question_auto_on', cntKey: 'question_trigger_count', timeKey: 'question_trigger_time', fn: function () { if (typeof triggerTaQuestion === 'function') triggerTaQuestion(); } }
+  ];
+  acts.forEach(a => {
+    if (!load(a.on, true)) return;
+    const cnt = load(a.cntKey, 0);
+    const maxCnt = load(a.cntKey + '_max', 1 + Math.floor(Math.random() * 5)); // 1～5 次
+    if (cnt >= maxCnt) return;
+    let t = load(a.timeKey, 0);
+    if (t === 0) {
+      save(a.timeKey, totalOnline + randBetween(20, 120) * 60 * 1000);
+    } else if (totalOnline >= t) {
+      a.fn();
+      save(a.timeKey, 0);
+      save(a.cntKey, cnt + 1);
+    }
+  });
 
+  // 4. 信箱：30～60 分钟触发，每次 1 封
   if (load('mail_auto_on', true)) {
-    let mailTrigger = load('mail_trigger_time', 0);
-    if (mailTrigger === 0) save('mail_trigger_time', totalOnline + TEST_DELAY);
-    else if (totalOnline >= mailTrigger) { triggerTaMail(); save('mail_trigger_time', 0); }
+    const maxMail = load('mail_trigger_count_max', 1);
+    if (load('mail_trigger_count', 0) < maxMail) {
+      let t = load('mail_trigger_time', 0);
+      if (t === 0) {
+        save('mail_trigger_time', totalOnline + randBetween(30, 60) * 60 * 1000);
+      } else if (totalOnline >= t) {
+        triggerTaMail();
+        save('mail_trigger_time', 0);
+        save('mail_trigger_count', load('mail_trigger_count', 0) + 1);
+      }
+    }
   }
 };
 
@@ -1289,7 +1345,7 @@ function scheduleAutoMessage() {
 <!-- ★★★ 第 5 段 结束 ★★★ --><!-- ★★★ 第 6 段 开始 ★★★ -->
 <script>
 /* ============================================================
-   测距加载小面板（2~6秒随机，双头像靠拢跳动，再出结果卡）
+   测距加载小面板（2~6秒随机，双头像靠拢贴近跳动，再出结果卡）
    ============================================================ */
 function showDistanceLoading(callback) {
   const swap = isAvatarSwapped();
@@ -1310,37 +1366,47 @@ function showDistanceLoading(callback) {
   mask.innerHTML = `
     <style>
       @keyframes distApproachL {
-        0%, 100% { transform: translateX(0); }
-        45%, 60% { transform: translateX(20px); }
+        0% { transform: translateX(-24px); }
+        45%, 60% { transform: translateX(16px); }
+        100% { transform: translateX(0); }
       }
       @keyframes distApproachR {
-        0%, 100% { transform: translateX(0); }
-        45%, 60% { transform: translateX(-20px); }
+        0% { transform: translateX(24px); }
+        45%, 60% { transform: translateX(-16px); }
+        100% { transform: translateX(0); }
       }
       @keyframes distBounce {
         0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-4px); }
+        50% { transform: translateY(-5px); }
       }
-      @keyframes distWave {
-        0%, 100% { opacity: 0.35; transform: scaleX(0.85); }
-        50% { opacity: 1; transform: scaleX(1.1); }
+      @keyframes distWaveFade {
+        0% { opacity: 0.35; transform: scaleX(0.85); }
+        35% { opacity: 1; transform: scaleX(1.05); }
+        65% { opacity: 0; transform: scaleX(0.6); }
+        100% { opacity: 0; transform: scaleX(0.4); }
+      }
+      @keyframes distHug {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(0); }
       }
     </style>
     <div style="background:#fff; border-radius:20px; padding:24px 20px; width:84%; max-width:320px; text-align:center; box-shadow:0 12px 36px rgba(0,0,0,0.16);">
       <div style="font-size:16px; font-weight:600; color:#222; margin-bottom:18px;">正在测量你们的距离…</div>
-      <div style="display:flex; align-items:center; justify-content:center; gap:6px; height:86px; position:relative;">
-        <div style="width:52px; height:52px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); background:#e5e5e5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; color:#777; animation: distApproachL 1.4s ease-in-out infinite, distBounce 1.4s ease-in-out infinite; ${leftUrl ? `background-image:url(${leftUrl});` : ''}">${leftUrl ? '' : leftName.charAt(0)}</div>
-        <div style="width:42px; height:24px; display:flex; align-items:center; justify-content:center; animation: distWave 1.1s ease-in-out infinite;">
-          <svg viewBox="0 0 44 24" width="42" height="22" fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round"><path d="M2 12 Q8 2 14 12 T26 12 T42 12"/></svg>
+      <div style="display:flex; align-items:center; justify-content:center; height:96px; position:relative;">
+        <div style="position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); z-index:1;">
+          <div style="width:46px; height:24px; display:flex; align-items:center; justify-content:center; animation: distWaveFade 3.2s ease-in-out forwards;">
+            <svg viewBox="0 0 44 24" width="46" height="22" fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round"><path d="M2 12 Q8 2 14 12 T26 12 T42 12"/></svg>
+          </div>
         </div>
-        <div style="width:52px; height:52px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); background:#e5e5e5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; color:#777; animation: distApproachR 1.4s ease-in-out infinite, distBounce 1.4s ease-in-out infinite; ${rightUrl ? `background-image:url(${rightUrl});` : ''}">${rightUrl ? '' : rightName.charAt(0)}</div>
+        <div style="width:52px; height:52px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); background:#e5e5e5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; color:#777; position:relative; z-index:2; margin-right:44px; animation: distApproachL 3.2s ease-in-out infinite, distBounce 1.2s ease-in-out infinite; ${leftUrl ? `background-image:url(${leftUrl});` : ''}">${leftUrl ? '' : leftName.charAt(0)}</div>
+        <div style="width:52px; height:52px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); background:#e5e5e5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; color:#777; position:relative; z-index:2; margin-left:44px; animation: distApproachR 3.2s ease-in-out infinite, distBounce 1.2s ease-in-out infinite; ${rightUrl ? `background-image:url(${rightUrl});` : ''}">${rightUrl ? '' : rightName.charAt(0)}</div>
       </div>
       <div style="font-size:13px; color:#888; margin-top:10px;">用心感应彼此的距离，请稍候…</div>
     </div>
   `;
   document.body.appendChild(mask);
 
-  const delay = 2000 + Math.random() * 4000;
+  const delay = 2400 + Math.random() * 2400; // 2.4~4.8秒，配合动画贴近
   setTimeout(() => {
     mask.remove();
     if (typeof callback === 'function') callback();
@@ -1537,7 +1603,7 @@ function renderMovieCard(m) {
   messagesEl.appendChild(row);
 }
 
-/* ===== refreshMessages（每日首条居中时间戳，无〔〕，过滤无效旧数据 + 连发紧凑） ===== */
+/* ===== refreshMessages（每日首条居中时间戳，无〔〕，过滤无效旧数据 + 1分钟内连发紧凑隐藏头像） ===== */
 function refreshMessages() {
   messagesEl.innerHTML = '';
   const msgs = load('our_messages', []);
@@ -1589,9 +1655,10 @@ function refreshMessages() {
     const old = row.querySelector('.msg-time-stamp');
     if (old) old.remove();
     row.classList.remove('compact-top');
+    row.classList.remove('compact-no-avatar');
   });
 
-  // 连发紧凑：相邻两条同侧且间隔 ≤3 分钟，给后一条加 compact-top
+  // 1 分钟内同侧连发：紧凑 + 隐藏后一条头像（对齐第一条气泡）
   for (let i = 1; i < rows.length; i++) {
     const prev = rows[i - 1];
     const row = rows[i];
@@ -1599,8 +1666,9 @@ function refreshMessages() {
     const sender = row.dataset.sender;
     const prevT = parseInt(prev.dataset.t, 10) || 0;
     const curT = parseInt(row.dataset.t, 10) || 0;
-    if (prevSender === sender && (curT - prevT) <= 180000) {
+    if (prevSender === sender && (curT - prevT) <= 60000) {
       row.classList.add('compact-top');
+      row.classList.add('compact-no-avatar');
     }
   }
 
