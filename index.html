@@ -1345,7 +1345,7 @@ function scheduleAutoMessage() {
 <!-- ★★★ 第 5 段 结束 ★★★ --><!-- ★★★ 第 6 段 开始 ★★★ -->
 <script>
 /* ============================================================
-   测距加载小面板（2~6秒随机，双头像靠拢贴近跳动，再出结果卡）
+   测距加载小面板（2~6秒随机，双头像靠拢贴贴，再出结果卡）
    ============================================================ */
 function showDistanceLoading(callback) {
   const swap = isAvatarSwapped();
@@ -1365,29 +1365,26 @@ function showDistanceLoading(callback) {
   mask.style.zIndex = '10010';
   mask.innerHTML = `
     <style>
-      @keyframes distApproachL {
-        0% { transform: translateX(-24px); }
-        45%, 60% { transform: translateX(16px); }
-        100% { transform: translateX(0); }
+      @keyframes distMoveL {
+        0% { transform: translateX(-22px) scale(1); }
+        35% { transform: translateX(0px) scale(1); }
+        55% { transform: translateX(26px) scale(1.04); }
+        100% { transform: translateX(26px) scale(1.04); }
       }
-      @keyframes distApproachR {
-        0% { transform: translateX(24px); }
-        45%, 60% { transform: translateX(-16px); }
-        100% { transform: translateX(0); }
-      }
-      @keyframes distBounce {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-5px); }
+      @keyframes distMoveR {
+        0% { transform: translateX(22px) scale(1); }
+        35% { transform: translateX(0px) scale(1); }
+        55% { transform: translateX(-26px) scale(1.04); }
+        100% { transform: translateX(-26px) scale(1.04); }
       }
       @keyframes distWaveFade {
         0% { opacity: 0.35; transform: scaleX(0.85); }
         35% { opacity: 1; transform: scaleX(1.05); }
-        65% { opacity: 0; transform: scaleX(0.6); }
-        100% { opacity: 0; transform: scaleX(0.4); }
+        55%, 100% { opacity: 0; transform: scaleX(0.5); }
       }
-      @keyframes distHug {
-        0% { transform: translateX(0); }
-        100% { transform: translateX(0); }
+      @keyframes distBounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
       }
     </style>
     <div style="background:#fff; border-radius:20px; padding:24px 20px; width:84%; max-width:320px; text-align:center; box-shadow:0 12px 36px rgba(0,0,0,0.16);">
@@ -1398,15 +1395,15 @@ function showDistanceLoading(callback) {
             <svg viewBox="0 0 44 24" width="46" height="22" fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round"><path d="M2 12 Q8 2 14 12 T26 12 T42 12"/></svg>
           </div>
         </div>
-        <div style="width:52px; height:52px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); background:#e5e5e5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; color:#777; position:relative; z-index:2; margin-right:44px; animation: distApproachL 3.2s ease-in-out infinite, distBounce 1.2s ease-in-out infinite; ${leftUrl ? `background-image:url(${leftUrl});` : ''}">${leftUrl ? '' : leftName.charAt(0)}</div>
-        <div style="width:52px; height:52px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); background:#e5e5e5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; color:#777; position:relative; z-index:2; margin-left:44px; animation: distApproachR 3.2s ease-in-out infinite, distBounce 1.2s ease-in-out infinite; ${rightUrl ? `background-image:url(${rightUrl});` : ''}">${rightUrl ? '' : rightName.charAt(0)}</div>
+        <div style="width:52px; height:52px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); background:#e5e5e5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; color:#777; position:relative; z-index:2; margin-right:0; animation: distMoveL 3.2s ease-in-out forwards, distBounce 1.2s ease-in-out infinite; ${leftUrl ? `background-image:url(${leftUrl});` : ''}">${leftUrl ? '' : leftName.charAt(0)}</div>
+        <div style="width:52px; height:52px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); background:#e5e5e5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; color:#777; position:relative; z-index:2; margin-left:0; animation: distMoveR 3.2s ease-in-out forwards, distBounce 1.2s ease-in-out infinite; ${rightUrl ? `background-image:url(${rightUrl});` : ''}">${rightUrl ? '' : rightName.charAt(0)}</div>
       </div>
       <div style="font-size:13px; color:#888; margin-top:10px;">用心感应彼此的距离，请稍候…</div>
     </div>
   `;
   document.body.appendChild(mask);
 
-  const delay = 2400 + Math.random() * 2400; // 2.4~4.8秒，配合动画贴近
+  const delay = 3000 + Math.random() * 1500;
   setTimeout(() => {
     mask.remove();
     if (typeof callback === 'function') callback();
@@ -1414,7 +1411,7 @@ function showDistanceLoading(callback) {
 }
 
 /* ============================================================
-   卡片渲染
+   卡片渲染（同前）
    ============================================================ */
 function renderSoulQA(record, t, msgId, sender) {
   const wrap = document.createElement('div');
@@ -1603,7 +1600,7 @@ function renderMovieCard(m) {
   messagesEl.appendChild(row);
 }
 
-/* ===== refreshMessages（每日首条居中时间戳，无〔〕，过滤无效旧数据 + 1分钟内连发紧凑隐藏头像） ===== */
+/* ===== refreshMessages（每日首条居中时间戳，无〔〕；连发只针对普通文字） ===== */
 function refreshMessages() {
   messagesEl.innerHTML = '';
   const msgs = load('our_messages', []);
@@ -1658,10 +1655,14 @@ function refreshMessages() {
     row.classList.remove('compact-no-avatar');
   });
 
-  // 1 分钟内同侧连发：紧凑 + 隐藏后一条头像（对齐第一条气泡）
+  // 连发紧凑：只针对相邻两条都是普通文字消息，且同侧、间隔 ≤1 分钟
   for (let i = 1; i < rows.length; i++) {
     const prev = rows[i - 1];
     const row = rows[i];
+    const prevMsg = msgs.find(x => x.msgId === prev.dataset.msgId);
+    const curMsg = msgs.find(x => x.msgId === row.dataset.msgId);
+    if (!prevMsg || !curMsg) continue;
+    if (prevMsg.type !== 'text' || curMsg.type !== 'text') continue;
     const prevSender = prev.dataset.sender;
     const sender = row.dataset.sender;
     const prevT = parseInt(prev.dataset.t, 10) || 0;
