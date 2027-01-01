@@ -1298,29 +1298,42 @@ function showDistanceLoading(callback) {
   const myName = load('my_name', '我');
   const taName = load('ta_name', 'TA');
 
-  const leftUrl = swap ? taUrl : myUrl;
-  const rightUrl = swap ? myUrl : taUrl;
-  const leftName = swap ? taName : myName;
-  const rightName = swap ? myName : taName;
+  // 默认：左=对方，右=我；开启互换后左右对调
+  const leftUrl = swap ? myUrl : taUrl;
+  const rightUrl = swap ? taUrl : myUrl;
+  const leftName = swap ? myName : taName;
+  const rightName = swap ? taName : myName;
 
   const mask = document.createElement('div');
   mask.className = 'modal';
   mask.style.zIndex = '10010';
   mask.innerHTML = `
     <style>
-      @keyframes distFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.05); } }
-      @keyframes distApproachL { 0% { transform: translateX(0); } 40%, 70% { transform: translateX(22px); } 100% { transform: translateX(0); } }
-      @keyframes distApproachR { 0% { transform: translateX(0); } 40%, 70% { transform: translateX(-22px); } 100% { transform: translateX(0); } }
-      @keyframes distWave { 0%, 100% { opacity: 0.35; transform: scaleX(0.85); } 50% { opacity: 1; transform: scaleX(1.1); } }
+      @keyframes distApproachL {
+        0%, 100% { transform: translateX(0); }
+        45%, 60% { transform: translateX(20px); }
+      }
+      @keyframes distApproachR {
+        0%, 100% { transform: translateX(0); }
+        45%, 60% { transform: translateX(-20px); }
+      }
+      @keyframes distBounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+      }
+      @keyframes distWave {
+        0%, 100% { opacity: 0.35; transform: scaleX(0.85); }
+        50% { opacity: 1; transform: scaleX(1.1); }
+      }
     </style>
     <div style="background:#fff; border-radius:20px; padding:24px 20px; width:84%; max-width:320px; text-align:center; box-shadow:0 12px 36px rgba(0,0,0,0.16);">
       <div style="font-size:16px; font-weight:600; color:#222; margin-bottom:18px;">正在测量你们的距离…</div>
       <div style="display:flex; align-items:center; justify-content:center; gap:6px; height:86px; position:relative;">
-        <div style="width:52px; height:52px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); background:#e5e5e5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; color:#777; animation: distApproachL 1.4s ease-in-out infinite; ${leftUrl ? `background-image:url(${leftUrl});` : ''}">${leftUrl ? '' : leftName.charAt(0)}</div>
+        <div style="width:52px; height:52px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); background:#e5e5e5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; color:#777; animation: distApproachL 1.4s ease-in-out infinite, distBounce 1.4s ease-in-out infinite; ${leftUrl ? `background-image:url(${leftUrl});` : ''}">${leftUrl ? '' : leftName.charAt(0)}</div>
         <div style="width:42px; height:24px; display:flex; align-items:center; justify-content:center; animation: distWave 1.1s ease-in-out infinite;">
           <svg viewBox="0 0 44 24" width="42" height="22" fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round"><path d="M2 12 Q8 2 14 12 T26 12 T42 12"/></svg>
         </div>
-        <div style="width:52px; height:52px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); background:#e5e5e5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; color:#777; animation: distApproachR 1.4s ease-in-out infinite, distFloat 1.4s ease-in-out infinite; ${rightUrl ? `background-image:url(${rightUrl});` : ''}">${rightUrl ? '' : rightName.charAt(0)}</div>
+        <div style="width:52px; height:52px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); background:#e5e5e5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; color:#777; animation: distApproachR 1.4s ease-in-out infinite, distBounce 1.4s ease-in-out infinite; ${rightUrl ? `background-image:url(${rightUrl});` : ''}">${rightUrl ? '' : rightName.charAt(0)}</div>
       </div>
       <div style="font-size:13px; color:#888; margin-top:10px;">用心感应彼此的距离，请稍候…</div>
     </div>
@@ -1524,7 +1537,7 @@ function renderMovieCard(m) {
   messagesEl.appendChild(row);
 }
 
-/* ===== refreshMessages（每日首条居中时间戳，无〔〕，过滤无效旧数据） ===== */
+/* ===== refreshMessages（每日首条居中时间戳，无〔〕，过滤无效旧数据 + 连发紧凑） ===== */
 function refreshMessages() {
   messagesEl.innerHTML = '';
   const msgs = load('our_messages', []);
@@ -1575,7 +1588,21 @@ function refreshMessages() {
   rows.forEach(row => {
     const old = row.querySelector('.msg-time-stamp');
     if (old) old.remove();
+    row.classList.remove('compact-top');
   });
+
+  // 连发紧凑：相邻两条同侧且间隔 ≤3 分钟，给后一条加 compact-top
+  for (let i = 1; i < rows.length; i++) {
+    const prev = rows[i - 1];
+    const row = rows[i];
+    const prevSender = prev.dataset.sender;
+    const sender = row.dataset.sender;
+    const prevT = parseInt(prev.dataset.t, 10) || 0;
+    const curT = parseInt(row.dataset.t, 10) || 0;
+    if (prevSender === sender && (curT - prevT) <= 180000) {
+      row.classList.add('compact-top');
+    }
+  }
 
   rows.forEach((row, i) => {
     const sender = row.dataset.sender;
@@ -1715,6 +1742,7 @@ async function sendMessage() {
     }
   }
   hideTyping();
+  markAllRead();
   refreshMessages();
 }
 inputEl.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
@@ -1850,6 +1878,7 @@ function continueTalk() {
     hideTyping();
     const reply = drawCardText();
     addMessage('ta', reply, lastTa ? '你：' + lastTa : '', true);
+    markAllRead();
     refreshMessages();
     playSound('receive');
   }, 800 + Math.random() * 1200);
@@ -3521,6 +3550,22 @@ function renderMomentCard(m) {
         infoEl.appendChild(dEl);
         div.appendChild(aEl);
         div.appendChild(infoEl);
+
+        // 单条通知删除按钮
+        const delNotify = document.createElement('button');
+        delNotify.className = 'notify-del';
+        delNotify.textContent = '×';
+        delNotify.onclick = (e) => {
+          e.stopPropagation();
+          const cur = load('our_moment_notifies', []);
+          const idx = cur.findIndex(x => x.t === n.t && x.text === n.text);
+          if (idx >= 0) { cur.splice(idx, 1); save('our_moment_notifies', cur); }
+          updateBellDot();
+          div.remove();
+          if (cur.length === 0) body.innerHTML = '<div class="notify-empty">还没有通知</div>';
+        };
+        div.appendChild(delNotify);
+
         div.onclick = () => {
           if (n.momentId) {
             document.getElementById('momentNotifyModal').classList.add('hidden');
@@ -4085,7 +4130,22 @@ function renderMailList() {
     const statusEl = document.createElement('div');
     statusEl.className = 'status ' + statusCls;
     statusEl.textContent = statusText;
+
+    // 单封删除按钮
+    const mailDel = document.createElement('button');
+    mailDel.className = 'mail-del';
+    mailDel.textContent = '×';
+    mailDel.onclick = (e) => {
+      e.stopPropagation();
+      if (!confirm('删除这封信？')) return;
+      const all = load('our_mails', []);
+      const idx = all.findIndex(x => x.id === m.id);
+      if (idx >= 0) { all.splice(idx, 1); save('our_mails', all); }
+      renderMailList();
+    };
+
     div.appendChild(fromEl); div.appendChild(previewEl); div.appendChild(dateEl); div.appendChild(statusEl);
+    div.appendChild(mailDel);
     div.onclick = () => openMailRead(m.id);
     box.appendChild(div);
   });
