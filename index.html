@@ -1345,7 +1345,7 @@ function scheduleAutoMessage() {
 <!-- ★★★ 第 5 段 结束 ★★★ --><!-- ★★★ 第 6 段 开始 ★★★ -->
 <script>
 /* ============================================================
-   测距加载小面板（从两边慢慢跳动靠拢贴在一起，再出结果卡）
+   测距加载小面板（波浪线跳动连接两头像，出结果卡）
    ============================================================ */
 function showDistanceLoading(callback) {
   const swap = isAvatarSwapped();
@@ -1364,43 +1364,26 @@ function showDistanceLoading(callback) {
   mask.style.zIndex = '10010';
   mask.innerHTML = `
     <style>
-      @keyframes distMoveL {
-        0% { transform: translateX(-20px); }
-        70% { transform: translateX(12px); }
-        100% { transform: translateX(12px); }
-      }
-      @keyframes distMoveR {
-        0% { transform: translateX(20px); }
-        70% { transform: translateX(-12px); }
-        100% { transform: translateX(-12px); }
-      }
-      @keyframes distWaveFade {
-        0% { opacity: 0.4; transform: scaleX(0.85); }
-        40% { opacity: 1; transform: scaleX(1.05); }
-        70%, 100% { opacity: 0; transform: scaleX(0.5); }
-      }
-      @keyframes distBounce {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-4px); }
+      @keyframes distWaveMove {
+        0%, 100% { opacity: 0.45; transform: scaleX(0.9); }
+        50% { opacity: 1; transform: scaleX(1.08); }
       }
     </style>
     <div style="background:#fff; border-radius:20px; padding:24px 20px; width:84%; max-width:320px; text-align:center; box-shadow:0 12px 36px rgba(0,0,0,0.16);">
       <div style="font-size:16px; font-weight:600; color:#222; margin-bottom:18px;">正在测量你们的距离…</div>
-      <div style="display:flex; align-items:center; justify-content:center; height:96px; position:relative;">
-        <div style="position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); z-index:1;">
-          <div style="width:46px; height:24px; display:flex; align-items:center; justify-content:center; animation: distWaveFade 2.8s ease-in-out forwards;">
-            <svg viewBox="0 0 44 24" width="46" height="22" fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round"><path d="M2 12 Q8 2 14 12 T26 12 T42 12"/></svg>
-          </div>
+      <div style="display:flex; align-items:center; justify-content:center; gap:6px; height:86px; position:relative;">
+        <div style="width:52px; height:52px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); background:#e5e5e5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; color:#777; ${leftUrl ? `background-image:url(${leftUrl});` : ''}">${leftUrl ? '' : leftName.charAt(0)}</div>
+        <div style="width:42px; height:24px; display:flex; align-items:center; justify-content:center; animation: distWaveMove 1.1s ease-in-out infinite;">
+          <svg viewBox="0 0 44 24" width="42" height="22" fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round"><path d="M2 12 Q8 2 14 12 T26 12 T42 12"/></svg>
         </div>
-        <div style="width:52px; height:52px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); background:#e5e5e5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; color:#777; position:relative; z-index:2; animation: distMoveL 2.8s ease-in-out forwards, distBounce 0.9s ease-in-out infinite; ${leftUrl ? `background-image:url(${leftUrl});` : ''}">${leftUrl ? '' : leftName.charAt(0)}</div>
-        <div style="width:52px; height:52px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); background:#e5e5e5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; color:#777; position:relative; z-index:2; animation: distMoveR 2.8s ease-in-out forwards, distBounce 0.9s ease-in-out infinite; ${rightUrl ? `background-image:url(${rightUrl});` : ''}">${rightUrl ? '' : rightName.charAt(0)}</div>
+        <div style="width:52px; height:52px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); background:#e5e5e5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; color:#777; ${rightUrl ? `background-image:url(${rightUrl});` : ''}">${rightUrl ? '' : rightName.charAt(0)}</div>
       </div>
       <div style="font-size:13px; color:#888; margin-top:10px;">用心感应彼此的距离，请稍候…</div>
     </div>
   `;
   document.body.appendChild(mask);
 
-  const delay = 3000 + Math.random() * 1200;
+  const delay = 2000 + Math.random() * 4000;
   setTimeout(() => {
     mask.remove();
     if (typeof callback === 'function') callback();
