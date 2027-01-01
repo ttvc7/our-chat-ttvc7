@@ -93,9 +93,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, 
 .msg-row { display: flex; align-items: flex-start; gap: 8px; max-width: 82%; padding-bottom: 20px; }
 .msg-row.me { align-self: flex-end; flex-direction: row-reverse; }
 .msg-row.ta { align-self: flex-start; }
-
-/* 连发紧凑：后一条紧挨上一条，且减小底部留白 */
-.msg-row.compact-top { margin-top: -18px; padding-bottom: 8px; }
+.msg-row.compact-top { margin-top: -14px; padding-bottom: 3px; }
+.msg-row.compact-top + .msg-row.compact-top { margin-top: -16px; padding-bottom: 3px; }
 .msg-row.compact-no-avatar .avatar { display: none; }
 .msg-row.me.compact-no-avatar .bubble,
 .msg-row.me.compact-no-avatar .voice-bubble,
