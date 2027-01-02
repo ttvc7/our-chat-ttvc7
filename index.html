@@ -1262,6 +1262,9 @@ function triggerTaMail() {
 }
 
 window.checkOnlineEvents = function() {
+  // 查岗进行中：暂停所有在线触发，避免查一半又触发查岗/其他
+  if (typeof inspectRunning !== 'undefined' && inspectRunning) return;
+
   const totalOnline = load('total_online_time', 0);
 
   // 1. 主动发消息：10～30 分钟，本次会话 2～4 次
@@ -1312,10 +1315,10 @@ window.checkOnlineEvents = function() {
     }
   }
 
-  // 5. 查岗：15～30 分钟，本次会话仅一次
+  // 5. 查岗：测试 3～5 分钟，本次会话仅一次
   if (load('inspect_auto_on', true) && !load('inspect_done', 0)) {
     let t = load('inspect_trigger_time', 0);
-    if (t === 0) save('inspect_trigger_time', totalOnline + randBetween(15, 30) * 60 * 1000);
+    if (t === 0) save('inspect_trigger_time', totalOnline + randBetween(3, 5) * 60 * 1000);
     else if (totalOnline >= t) {
       save('inspect_trigger_time', 0);
       save('inspect_done', 1);
