@@ -1580,7 +1580,7 @@ function renderMovieCard(m) {
   messagesEl.appendChild(row);
 }
 
-/* ===== refreshMessages（每日首条居中时间戳，无〔〕；连发 JS 统一 3px） ===== */
+/* ===== refreshMessages（每日首条居中时间戳，无〔〕；连续文字统一 3px） ===== */
 function refreshMessages() {
   messagesEl.innerHTML = '';
   const msgs = load('our_messages', []);
@@ -1629,14 +1629,14 @@ function refreshMessages() {
 
   const rows = Array.from(messagesEl.children).filter(el => el.classList.contains('msg-row'));
 
-  // 连续消息紧凑：同侧 1 分钟内普通文字，统一 3px
+  // 连续消息紧凑：同侧 1 分钟内普通文字，统一 3px，强制 !important
   let sameStreak = false;
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
     const msg = msgs.find(x => x.msgId === row.dataset.msgId);
-    row.style.marginTop = '';
-    row.style.paddingBottom = '';
-    row.classList.remove('compact-top', 'compact-no-avatar');
+    row.style.removeProperty('margin-top');
+    row.style.removeProperty('padding-bottom');
+    row.classList.remove('compact-no-avatar');
 
     let compact = false;
     if (i > 0 && msg && msg.type === 'text') {
@@ -1653,11 +1653,12 @@ function refreshMessages() {
 
     if (compact) {
       row.classList.add('compact-no-avatar');
-      row.style.marginTop = sameStreak ? '0' : '-17px';
-      row.style.paddingBottom = '3px';
+      row.style.setProperty('margin-top', sameStreak ? '0px' : '-17px', 'important');
+      row.style.setProperty('padding-bottom', '3px', 'important');
       sameStreak = true;
     } else {
-      row.style.paddingBottom = '20px';
+      row.style.setProperty('padding-bottom', '20px', 'important');
+      row.style.setProperty('margin-top', '0px', 'important');
       sameStreak = false;
     }
   }
