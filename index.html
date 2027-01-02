@@ -1144,7 +1144,6 @@ setTimeout(() => {
    在线主动互动触发器（每次打开页面重新累计；开关控制）
    ============================================================ */
 (function initSessionOnlineTimer() {
-  // A 方案：每次打开页面从 0 重新累计本次在线时长与触发计数
   save('total_online_time', 0);
   save('msg_trigger_count', 0);
   save('moment_trigger_count', 0);
@@ -1153,20 +1152,20 @@ setTimeout(() => {
   save('call_trigger_count', 0);
   save('question_trigger_count', 0);
   save('mail_trigger_count', 0);
+  save('inspect_done', 0);
+  save('inspect_reject_once', false);
 })();
 
 function randBetween(min, max) {
   return min + Math.random() * (max - min);
 }
 
-// 主动发消息：一次触发发 1～3 条
 function triggerTaAutoMsg() {
-  const totalOnline = load('total_online_time', 0);
   const cnt = load('msg_trigger_count', 0);
-  const maxCnt = 2 + Math.floor(Math.random() * 3); // 本次会话 2～4 次
+  const maxCnt = load('msg_session_max', 2 + Math.floor(Math.random() * 3));
   if (cnt >= maxCnt) return;
 
-  const per = 1 + Math.floor(Math.random() * 3); // 每次 1～3 条
+  const per = 1 + Math.floor(Math.random() * 3);
   for (let n = 0; n < per; n++) {
     setTimeout(() => {
       if (typeof showTyping === 'function') showTyping();
@@ -1187,16 +1186,14 @@ function triggerTaAutoMsg() {
   save('msg_trigger_count', cnt + 1);
 }
 
-// 朋友圈：一次触发 1～3 条动态 + 随机点赞评论
 function triggerTaActivity() {
   const myMoments = load('our_moments', []).filter(m => m.sender === 'me');
-  const postCount = 1 + Math.floor(Math.random() * 3); // 1～3 条动态
+  const postCount = 1 + Math.floor(Math.random() * 3);
   for (let i = 0; i < postCount; i++) {
     setTimeout(() => {
       if (typeof taPostMoment === 'function') taPostMoment();
     }, 1500 + i * 2500 + Math.random() * 2500);
   }
-  // 点赞/评论随机
   const interactCount = Math.min(myMoments.length, 1 + Math.floor(Math.random() * 2));
   if (interactCount > 0) {
     myMoments.sort((a, b) => b.t - a.t);
@@ -1210,7 +1207,6 @@ function triggerTaActivity() {
   }
 }
 
-// 通话：对方主动打来（来电，需要接听才计时）
 function triggerTaCall() {
   const callPage = document.getElementById('callPage');
   if (callPage && callPage.classList.contains('hidden')) {
@@ -1218,7 +1214,6 @@ function triggerTaCall() {
   }
 }
 
-// 礼物：一次触发送 1 个
 function triggerTaGift() {
   if (typeof shopItems === 'undefined' || shopItems.length === 0) return;
   const it = shopItems[Math.floor(Math.random() * shopItems.length)];
@@ -1229,7 +1224,6 @@ function triggerTaGift() {
   }, 1000 + Math.random() * 1500);
 }
 
-// 转账：对方主动转一笔
 function triggerTaTransfer() {
   const amount = 5.20 + Math.round(Math.random() * 2000) / 100;
   if (typeof makeTaTransferCard === 'function') {
@@ -1237,7 +1231,6 @@ function triggerTaTransfer() {
   }
 }
 
-// 信件：民国风开头 + 11~29 张字卡 + 署名日期
 function triggerTaMail() {
   const mainCards = cards.filter(c => (c.type || 'main') === 'main' && !c.blocked);
   const taName = load('ta_name', 'TA');
@@ -1268,38 +1261,27 @@ function triggerTaMail() {
   if (!document.getElementById('chatPage').classList.contains('hidden')) refreshMessages();
 }
 
-/* ============================================================
-   在线时长触发（A 方案：每次会话重新累计）
-   ============================================================ */
 window.checkOnlineEvents = function() {
   const totalOnline = load('total_online_time', 0);
 
-  // 1. 主动发消息：10～30 分钟触发，本次会话 2～4 次，每次 1～3 条
+  // 1. 主动发消息：10～30 分钟，本次会话 2～4 次
   if (load('msg_auto_on', true)) {
     const maxCnt = load('msg_session_max', 2 + Math.floor(Math.random() * 3));
     if (load('msg_trigger_count', 0) < maxCnt) {
       let t = load('msg_trigger_time', 0);
-      if (t === 0) {
-        save('msg_trigger_time', totalOnline + randBetween(10, 30) * 60 * 1000);
-      } else if (totalOnline >= t) {
-        triggerTaAutoMsg();
-        save('msg_trigger_time', 0);
-      }
+      if (t === 0) save('msg_trigger_time', totalOnline + randBetween(10, 30) * 60 * 1000);
+      else if (totalOnline >= t) { triggerTaAutoMsg(); save('msg_trigger_time', 0); }
     }
   }
 
-  // 2. 朋友圈：10～60 分钟触发，每次 1～3 条动态 + 随机点赞评论
+  // 2. 朋友圈：10～60 分钟
   if (load('moment_auto_on', true)) {
     let t = load('moment_trigger_time', 0);
-    if (t === 0) {
-      save('moment_trigger_time', totalOnline + randBetween(10, 60) * 60 * 1000);
-    } else if (totalOnline >= t) {
-      triggerTaActivity();
-      save('moment_trigger_time', 0);
-    }
+    if (t === 0) save('moment_trigger_time', totalOnline + randBetween(10, 60) * 60 * 1000);
+    else if (totalOnline >= t) { triggerTaActivity(); save('moment_trigger_time', 0); }
   }
 
-  // 3. 礼物 / 转账 / 打电话 / 问卷：20～120 分钟，每项本次会话 1～5 次
+  // 3. 礼物/转账/打电话/问卷：20～120 分钟，每项 1～5 次
   const acts = [
     { on: 'gift_auto_on', cntKey: 'gift_trigger_count', timeKey: 'gift_trigger_time', fn: triggerTaGift },
     { on: 'transfer_auto_on', cntKey: 'transfer_trigger_count', timeKey: 'transfer_trigger_time', fn: triggerTaTransfer },
@@ -1309,30 +1291,35 @@ window.checkOnlineEvents = function() {
   acts.forEach(a => {
     if (!load(a.on, true)) return;
     const cnt = load(a.cntKey, 0);
-    const maxCnt = load(a.cntKey + '_max', 1 + Math.floor(Math.random() * 5)); // 1～5 次
+    const maxCnt = load(a.cntKey + '_max', 1 + Math.floor(Math.random() * 5));
     if (cnt >= maxCnt) return;
     let t = load(a.timeKey, 0);
-    if (t === 0) {
-      save(a.timeKey, totalOnline + randBetween(20, 120) * 60 * 1000);
-    } else if (totalOnline >= t) {
-      a.fn();
-      save(a.timeKey, 0);
-      save(a.cntKey, cnt + 1);
-    }
+    if (t === 0) save(a.timeKey, totalOnline + randBetween(20, 120) * 60 * 1000);
+    else if (totalOnline >= t) { a.fn(); save(a.timeKey, 0); save(a.cntKey, cnt + 1); }
   });
 
-  // 4. 信箱：30～60 分钟触发，每次 1 封
+  // 4. 信箱：30～60 分钟，1 封
   if (load('mail_auto_on', true)) {
     const maxMail = load('mail_trigger_count_max', 1);
     if (load('mail_trigger_count', 0) < maxMail) {
       let t = load('mail_trigger_time', 0);
-      if (t === 0) {
-        save('mail_trigger_time', totalOnline + randBetween(30, 60) * 60 * 1000);
-      } else if (totalOnline >= t) {
+      if (t === 0) save('mail_trigger_time', totalOnline + randBetween(30, 60) * 60 * 1000);
+      else if (totalOnline >= t) {
         triggerTaMail();
         save('mail_trigger_time', 0);
         save('mail_trigger_count', load('mail_trigger_count', 0) + 1);
       }
+    }
+  }
+
+  // 5. 查岗：15～30 分钟，本次会话仅一次
+  if (load('inspect_auto_on', true) && !load('inspect_done', 0)) {
+    let t = load('inspect_trigger_time', 0);
+    if (t === 0) save('inspect_trigger_time', totalOnline + randBetween(15, 30) * 60 * 1000);
+    else if (totalOnline >= t) {
+      save('inspect_trigger_time', 0);
+      save('inspect_done', 1);
+      if (typeof inspectShowDialog === 'function') inspectShowDialog();
     }
   }
 };
@@ -6194,6 +6181,495 @@ window.addEventListener('load', () => {
   if (typeof startOnlineTicker === 'function') startOnlineTicker();
 });
 </script>
+<!-- ★★★ 第 19 段 开始 ★★★ -->
+<script>
+/* ============================================================
+   微信好友列表 + 假好友/群 + 假聊天（摆设）
+   ============================================================ */
+const FAKE_FRIENDS = [
+  { id: 'f1', name: '林晓', avatar: '#f4a261', last: '周末一起吃饭吗？', time: '上午 10:20', type: 'friend', msgs: [
+    { who: 'ta', text: '周末有空吗？' },
+    { who: 'me', text: '应该有的，怎么啦' },
+    { who: 'ta', text: '想约你一起吃火锅' },
+    { who: 'me', text: '好呀好呀，好久没吃了' },
+    { who: 'ta', text: '那就周六晚上七点？' },
+    { who: 'me', text: '可以，老地方见' },
+    { who: 'ta', text: '好，到时候联系你' },
+    { who: 'me', text: '嗯嗯，不见不散' }
+  ]},
+  { id: 'f2', name: '陈浩', avatar: '#2a9d8f', last: '那个文件我发你了', time: '昨天', type: 'friend', msgs: [
+    { who: 'ta', text: '在吗' },
+    { who: 'me', text: '在的，怎么了' },
+    { who: 'ta', text: '上次说的那个文件我整理好了' },
+    { who: 'me', text: '真的吗，太感谢了' },
+    { who: 'ta', text: '已经发你邮箱了' },
+    { who: 'me', text: '收到啦，我看看' },
+    { who: 'ta', text: '有问题随时找我' },
+    { who: 'me', text: '好嘞，麻烦你了' }
+  ]},
+  { id: 'f3', name: '周小雨', avatar: '#e76f51', last: '哈哈哈哈笑死我了', time: '昨天', type: 'friend', msgs: [
+    { who: 'ta', text: '今天看到一个超搞笑的视频' },
+    { who: 'me', text: '什么视频？' },
+    { who: 'ta', text: '一只猫学人走路，笑死' },
+    { who: 'me', text: '哈哈哈哈真的假的' },
+    { who: 'ta', text: '真的，我发你看看' },
+    { who: 'me', text: '好呀好呀' }
+  ]},
+  { id: 'f4', name: '李然', avatar: '#457b9d', last: '下次一起逛街呀', time: '周日', type: 'friend', msgs: [
+    { who: 'ta', text: '最近有家新开的奶茶店' },
+    { who: 'me', text: '是吗，好喝吗' },
+    { who: 'ta', text: '听说很好喝，下次一起去' },
+    { who: 'me', text: '可以呀，我也想去试试' },
+    { who: 'ta', text: '那就这周？' },
+    { who: 'me', text: '好，你定时间' },
+    { who: 'ta', text: '行，定了告诉你' }
+  ]},
+  { id: 'f5', name: '张伟', avatar: '#6d597a', last: '记得交作业', time: '周一', type: 'friend', msgs: [
+    { who: 'ta', text: '作业写完了吗' },
+    { who: 'me', text: '还差一点' },
+    { who: 'ta', text: '明天要交了哦' },
+    { who: 'me', text: '啊，那我赶紧写' },
+    { who: 'ta', text: '加油，有不会的可以问我' },
+    { who: 'me', text: '好的，谢谢' }
+  ]},
+  { id: 'f6', name: '王悦', avatar: '#b56576', last: '晚安~', time: '周日', type: 'friend', msgs: [
+    { who: 'ta', text: '今天好累啊' },
+    { who: 'me', text: '怎么啦' },
+    { who: 'ta', text: '加班到现在才回家' },
+    { who: 'me', text: '辛苦啦，早点休息' },
+    { who: 'ta', text: '嗯嗯，你也早点睡' },
+    { who: 'me', text: '晚安~' }
+  ]},
+  { id: 'f7', name: '赵敏', avatar: '#81b29a', last: '照片真好看', time: '周六', type: 'friend', msgs: [
+    { who: 'ta', text: '你发的朋友圈照片真好看' },
+    { who: 'me', text: '谢谢呀' },
+    { who: 'ta', text: '在哪拍的呀' },
+    { who: 'me', text: '就家附近的小公园' },
+    { who: 'ta', text: '下次带我去' },
+    { who: 'me', text: '好呀' }
+  ]},
+  { id: 'f8', name: '孙磊', avatar: '#3d5a80', last: '球赛看了吗', time: '周五', type: 'friend', msgs: [
+    { who: 'ta', text: '昨晚球赛看了吗' },
+    { who: 'me', text: '没看，太晚了' },
+    { who: 'ta', text: '超精彩，最后绝杀' },
+    { who: 'me', text: '啊，错过了' },
+    { who: 'ta', text: '有回放，推荐看' },
+    { who: 'me', text: '好，我找找' }
+  ]},
+  { id: 'g1', name: '大学室友群', avatar: '#e9c46a', last: '林晓：周末聚一下？', time: '上午 10:05', type: 'group', msgs: [
+    { who: 'ta1', name: '林晓', text: '大家周末有空吗' },
+    { who: 'ta2', name: '陈浩', text: '我周六可以' },
+    { who: 'me', text: '我也有空' },
+    { who: 'ta3', name: '周小雨', text: '那聚一下吧' },
+    { who: 'ta1', name: '林晓', text: '去哪吃？' },
+    { who: 'me', text: '火锅怎么样' },
+    { who: 'ta2', name: '陈浩', text: '可以可以' },
+    { who: 'ta3', name: '周小雨', text: '同意！' }
+  ]},
+  { id: 'g2', name: '发小群', avatar: '#f28482', last: '张伟：晚安', time: '昨天', type: 'group', msgs: [
+    { who: 'ta1', name: '张伟', text: '最近都在忙啥' },
+    { who: 'ta2', name: '王悦', text: '上班呗，还能干嘛' },
+    { who: 'me', text: '我也是，天天加班' },
+    { who: 'ta1', name: '张伟', text: '周末出来放松一下？' },
+    { who: 'me', text: '可以啊' },
+    { who: 'ta2', name: '王悦', text: '我带零食' },
+    { who: 'ta1', name: '张伟', text: '好，就这么说定了' }
+  ]},
+  { id: 'f9', name: '刘洋', avatar: '#84a59d', last: '电影不错', time: '周四', type: 'friend', msgs: [
+    { who: 'ta', text: '最近有部新电影挺好看' },
+    { who: 'me', text: '什么电影' },
+    { who: 'ta', text: '刚上映的那个' },
+    { who: 'me', text: '我也想看' },
+    { who: 'ta', text: '要不要一起？' },
+    { who: 'me', text: '好呀，周末吧' }
+  ]},
+  { id: 'f10', name: '吴静', avatar: '#f6bd60', last: '书看完了吗', time: '周三', type: 'friend', msgs: [
+    { who: 'ta', text: '上次借你的书看完了吗' },
+    { who: 'me', text: '快看完了' },
+    { who: 'ta', text: '好看吗' },
+    { who: 'me', text: '挺好看的，很治愈' },
+    { who: 'ta', text: '看完了还我哦' },
+    { who: 'me', text: '好的好的' }
+  ]},
+  { id: 'f11', name: '郑凯', avatar: '#9d8189', last: '改天打球', time: '周二', type: 'friend', msgs: [
+    { who: 'ta', text: '好久没打球了' },
+    { who: 'me', text: '是啊，最近忙' },
+    { who: 'ta', text: '改天约一下？' },
+    { who: 'me', text: '好，你定时间' },
+    { who: 'ta', text: '那就下周末' },
+    { who: 'me', text: '没问题' }
+  ]},
+  { id: 'f12', name: '冯雪', avatar: '#cdb4db', last: '谢谢你的建议', time: '周一', type: 'friend', msgs: [
+    { who: 'ta', text: '上次听你建议买了那款精华' },
+    { who: 'me', text: '怎么样，好用吗' },
+    { who: 'ta', text: '很好用，皮肤好多了' },
+    { who: 'me', text: '那就好' },
+    { who: 'ta', text: '谢谢你呀' },
+    { who: 'me', text: '不客气' }
+  ]},
+  { id: 'f13', name: '何伟', avatar: '#a3b18a', last: '收到，谢谢', time: '周一', type: 'friend', msgs: [
+    { who: 'ta', text: '资料收到了吗' },
+    { who: 'me', text: '收到了' },
+    { who: 'ta', text: '有问题跟我说' },
+    { who: 'me', text: '好的，谢谢' }
+  ]}
+];
+
+let fakeChatCurrentId = null;
+
+function openFriendsListPage() {
+  let page = document.getElementById('friendsListPage');
+  if (!page) {
+    page = document.createElement('div');
+    page.id = 'friendsListPage';
+    page.className = 'page hidden';
+    page.innerHTML = `
+      <header class="chat-header">
+        <div class="header-left"><button class="header-btn" id="backFromFriendsBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6 L9 12 L15 18"></path></svg></button></div>
+        <span>微信</span>
+        <div class="header-right"></div>
+      </header>
+      <div id="friendsListBody" style="flex:1;overflow-y:auto;background:#fff;"></div>
+    `;
+    document.body.appendChild(page);
+    document.getElementById('backFromFriendsBtn').onclick = () => showPage('homePage');
+  }
+  renderFriendsList();
+  showPage('friendsListPage');
+}
+
+function renderFriendsList() {
+  const body = document.getElementById('friendsListBody');
+  if (!body) return;
+  const taName = load('ta_name', 'TA');
+  const taAvatar = load('ta_avatar', '');
+
+  let html = '';
+  html += `<div class="friend-item" id="friendTaItem" style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #f0f0f0;cursor:pointer;">
+    <div style="width:44px;height:44px;border-radius:8px;flex-shrink:0;background:#e8a33d center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;${taAvatar ? `background-image:url(${taAvatar});` : ''}">${taAvatar ? '' : taName.charAt(0)}</div>
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:15px;color:#111;font-weight:600;">${escHtml(taName)}</div>
+      <div style="font-size:12px;color:#999;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">点击进入聊天</div>
+    </div>
+    <div style="font-size:12px;color:#bbb;">刚刚</div>
+  </div>`;
+
+  FAKE_FRIENDS.forEach(f => {
+    html += `<div class="friend-item" data-fid="${f.id}" style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #f0f0f0;cursor:pointer;">
+      <div style="width:44px;height:44px;border-radius:8px;flex-shrink:0;background:${f.avatar};display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;">${escHtml(f.name.charAt(0))}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:15px;color:#111;font-weight:${f.type === 'group' ? '600' : '500'};">${escHtml(f.name)}</div>
+        <div style="font-size:12px;color:#999;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(f.last)}</div>
+      </div>
+      <div style="font-size:12px;color:#bbb;">${escHtml(f.time)}</div>
+    </div>`;
+  });
+  body.innerHTML = html;
+
+  const taItem = document.getElementById('friendTaItem');
+  if (taItem) taItem.onclick = () => showPage('chatPage');
+
+  body.querySelectorAll('.friend-item[data-fid]').forEach(el => {
+    el.onclick = () => openFakeChat(el.dataset.fid);
+  });
+}
+
+function openFakeChat(fid) {
+  const f = FAKE_FRIENDS.find(x => x.id === fid);
+  if (!f) return;
+  fakeChatCurrentId = fid;
+
+  let page = document.getElementById('fakeChatPage');
+  if (!page) {
+    page = document.createElement('div');
+    page.id = 'fakeChatPage';
+    page.className = 'page hidden';
+    page.innerHTML = `
+      <header class="chat-header">
+        <div class="header-left"><button class="header-btn" id="backFromFakeChatBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6 L9 12 L15 18"></path></svg></button></div>
+        <span id="fakeChatName">好友</span>
+        <div class="header-right"></div>
+      </header>
+      <div id="fakeChatBody" style="flex:1;overflow-y:auto;background:#f7f7f7;padding:16px 12px;display:flex;flex-direction:column;gap:12px;"></div>
+      <footer class="chat-footer">
+        <input id="fakeChatInput" type="text" placeholder="输入消息…" disabled style="flex:1;border:none;border-radius:8px;padding:10px 14px;font-size:15px;background:#fff;color:#999;">
+        <button class="footer-btn" disabled style="opacity:0.4;"><svg viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 L11 13"></path><path d="M22 2 L15 22 L11 13 L2 9 Z"></path></svg></button>
+      </footer>
+    `;
+    document.body.appendChild(page);
+    document.getElementById('backFromFakeChatBtn').onclick = () => openFriendsListPage();
+  }
+
+  const nameEl = document.getElementById('fakeChatName');
+  if (nameEl) nameEl.textContent = f.name;
+
+  const body = document.getElementById('fakeChatBody');
+  body.innerHTML = '';
+  f.msgs.forEach(m => {
+    const isMe = m.who === 'me';
+    const row = document.createElement('div');
+    row.className = 'msg-row ' + (isMe ? 'me' : 'ta');
+    const avatarUrl = isMe ? load('my_avatar', '') : '';
+    const av = document.createElement('div');
+    av.className = 'avatar';
+    if (avatarUrl) {
+      av.style.background = `url(${avatarUrl}) center/cover no-repeat`;
+    } else {
+      av.style.background = isMe ? '#576b95' : f.avatar;
+      av.textContent = isMe ? load('my_name', '我').charAt(0) : (m.name ? m.name.charAt(0) : f.name.charAt(0));
+    }
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = m.text;
+    if (!isMe && m.name) {
+      const nameTag = document.createElement('div');
+      nameTag.style.cssText = 'font-size:11px;color:#999;margin-bottom:4px;';
+      nameTag.textContent = m.name;
+      bubble.prepend(nameTag);
+    }
+    row.appendChild(av); row.appendChild(bubble);
+    body.appendChild(row);
+  });
+  body.scrollTop = body.scrollHeight;
+
+  showPage('fakeChatPage');
+}
+
+// 首页“聊天”入口改为先进好友列表（等 load 后再覆盖，确保优先级）
+window.addEventListener('load', () => {
+  const btn = document.querySelector('.home-grid-2x2 .home-item[data-key="wechat"]');
+  if (btn) {
+    btn.onclick = () => openFriendsListPage();
+  }
+});
+
+window.openFriendsListPage = openFriendsListPage;
+</script>
+<!-- ★★★ 第 19 段 结束 ★★★ --><!-- ★★★ 第 20 段 开始 ★★★ -->
+<script>
+/* ============================================================
+   查岗系统（按在线总时长 15～30 分钟触发，本次会话仅一次）
+   ============================================================ */
+let inspectRunning = false;
+let inspectTopBubbleEl = null;
+let inspectTimers = [];
+
+function clearInspectTimers() {
+  inspectTimers.forEach(t => clearTimeout(t));
+  inspectTimers = [];
+}
+
+function inspectShowTopBubble(text, onClick) {
+  // 顶部出现一句话，必须点击才消失
+  if (inspectTopBubbleEl) { inspectTopBubbleEl.remove(); inspectTopBubbleEl = null; }
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;left:50%;top:70px;transform:translateX(-50%);max-width:80%;background:rgba(255,255,255,0.96);border-radius:14px;padding:10px 16px;box-shadow:0 4px 16px rgba(0,0,0,0.15);font-size:14px;color:#333;z-index:10050;cursor:pointer;text-align:center;line-height:1.5;';
+  el.textContent = text;
+  document.body.appendChild(el);
+  inspectTopBubbleEl = el;
+  el.onclick = () => {
+    el.remove();
+    if (inspectTopBubbleEl === el) inspectTopBubbleEl = null;
+    if (typeof onClick === 'function') onClick();
+  };
+  return el;
+}
+
+function inspectShowChoice(text, optA, optB, onA, onB) {
+  if (inspectTopBubbleEl) { inspectTopBubbleEl.remove(); inspectTopBubbleEl = null; }
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:fixed;left:50%;top:70px;transform:translateX(-50%);max-width:86%;background:rgba(255,255,255,0.97);border-radius:14px;padding:10px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.15);z-index:10050;text-align:center;';
+  wrap.innerHTML = `
+    <div style="font-size:14px;color:#333;margin-bottom:8px;">${escHtml(text)}</div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button id="inspectOptA" style="flex:1;padding:8px 12px;border:none;border-radius:10px;background:#f2f2f2;color:#333;font-size:13px;cursor:pointer;">${escHtml(optA)}</button>
+      <button id="inspectOptB" style="flex:1;padding:8px 12px;border:none;border-radius:10px;background:#f2f2f2;color:#333;font-size:13px;cursor:pointer;">${escHtml(optB)}</button>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+  inspectTopBubbleEl = wrap;
+  const a = wrap.querySelector('#inspectOptA');
+  const b = wrap.querySelector('#inspectOptB');
+  a.onclick = () => { wrap.remove(); if (inspectTopBubbleEl === wrap) inspectTopBubbleEl = null; if (typeof onA === 'function') onA(); };
+  b.onclick = () => { wrap.remove(); if (inspectTopBubbleEl === wrap) inspectTopBubbleEl = null; if (typeof onB === 'function') onB(); };
+}
+
+function inspectShowDialog() {
+  // 如果已存在则移除旧的
+  const old = document.getElementById('inspectDialogMask');
+  if (old) old.remove();
+
+  const mask = document.createElement('div');
+  mask.id = 'inspectDialogMask';
+  mask.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:10060;display:flex;align-items:center;justify-content:center;';
+  mask.innerHTML = `
+    <div style="background:#fff;border-radius:18px;padding:24px 20px;width:82%;max-width:320px;text-align:center;box-shadow:0 10px 36px rgba(0,0,0,0.2);">
+      <div style="font-size:16px;font-weight:600;color:#222;margin-bottom:20px;">对方要求查岗，是否同意？</div>
+      <div style="display:flex;gap:12px;">
+        <button id="inspectAgreeBtn" style="flex:1;padding:12px 0;border:none;border-radius:12px;background:#222;color:#fff;font-size:15px;font-weight:600;cursor:pointer;">同意</button>
+        <button id="inspectRejectBtn" style="flex:1;padding:12px 0;border:none;border-radius:12px;background:#f0f0f0;color:#333;font-size:15px;cursor:pointer;">拒绝</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(mask);
+
+  const agreeBtn = mask.querySelector('#inspectAgreeBtn');
+  const rejectBtn = mask.querySelector('#inspectRejectBtn');
+
+  agreeBtn.onclick = () => {
+    mask.remove();
+    startInspect();
+  };
+  rejectBtn.onclick = () => {
+    mask.remove();
+    // 第一次拒绝：委屈表情 → 点掉 → 我想看看 → 点掉 → 2秒后重弹
+    // 如果之前已经拒绝过一次（记录 inspect_reject_once），则只弹“嗯。”然后结束
+    const rejectedOnce = load('inspect_reject_once', false);
+    if (!rejectedOnce) {
+      save('inspect_reject_once', true);
+      inspectShowTopBubble('ᗜ_ᗜ', () => {
+        inspectShowTopBubble('我想看看你最近都在做什么', () => {
+          const tid = setTimeout(() => {
+            inspectShowDialog();
+          }, 2000);
+          inspectTimers.push(tid);
+        });
+      });
+    } else {
+      inspectShowTopBubble('嗯。', () => {
+        // 不再继续查岗
+        inspectRunning = false;
+        save('inspect_done', 1);
+        save('inspect_reject_once', false);
+      });
+    }
+  };
+}
+
+function startInspect() {
+  if (inspectRunning) return;
+  inspectRunning = true;
+  save('inspect_done', 1);
+  save('inspect_reject_once', false);
+
+  const taName = load('ta_name', 'TA');
+  const dislikeNames = ['陈浩', '张伟', '孙磊', '刘洋', '郑凯', '何伟']; // 男生名字，随机看是否生气
+
+  const pagesToInspect = [];
+  // 从当前页面开始
+  const currentVisible = Array.from(document.querySelectorAll('.page')).find(p => !p.classList.contains('hidden'));
+  const curId = currentVisible ? currentVisible.id : 'homePage';
+  pagesToInspect.push(curId);
+
+  // 随机决定查多少页
+  const detail = Math.random() < 0.5;
+  const candidates = ['friendsListPage', 'chatPage', 'momentsPage', 'shopPage', 'musicLibraryPage', 'homePage'];
+  candidates.forEach(id => {
+    if (id === curId) return;
+    if (detail || Math.random() < 0.6) pagesToInspect.push(id);
+  });
+
+  let idx = 0;
+  let angry = false;
+
+  const topTalks = ['嗯，乖', '这是谁', '都在聊什么', '看看可以吗', '继续', '还有呢', '可以'];
+  const inspectNext = () => {
+    if (idx >= pagesToInspect.length) {
+      finishInspect(angry);
+      return;
+    }
+    const pageId = pagesToInspect[idx++];
+    const pageEl = document.getElementById(pageId);
+    if (pageEl) showPage(pageId);
+
+    if (pageId === 'friendsListPage') {
+      const listBody = document.getElementById('friendsListBody');
+      if (listBody) listBody.scrollTop = 0;
+    }
+
+    // 随机顶部说一句
+    if (Math.random() < 0.6) {
+      const talk = topTalks[Math.floor(Math.random() * topTalks.length)];
+      inspectShowTopBubble(talk, () => {});
+    }
+
+    // 在好友列表时，随机打开 1~2 个好友
+    if (pageId === 'friendsListPage' && Math.random() < 0.7) {
+      const tid = setTimeout(() => {
+        const f = FAKE_FRIENDS[Math.floor(Math.random() * FAKE_FRIENDS.length)];
+        inspectShowChoice('可以看看吗', '可以呀', '不可以哦', () => {
+          openFakeChat(f.id);
+          const tid2 = setTimeout(() => {
+            openFriendsListPage();
+            const tid3 = setTimeout(() => inspectNext(), 2000 + Math.random() * 3000);
+            inspectTimers.push(tid3);
+          }, 4000 + Math.random() * 4000);
+          inspectTimers.push(tid2);
+        }, () => {
+          inspectShowTopBubble('嗯。', () => {
+            // 继续查
+            const tid4 = setTimeout(() => inspectNext(), 1500 + Math.random() * 2000);
+            inspectTimers.push(tid4);
+          });
+        });
+        if (dislikeNames.includes(f.name) && Math.random() < 0.5) angry = true;
+      }, 2500 + Math.random() * 2500);
+      inspectTimers.push(tid);
+    } else {
+      const stay = 5000 + Math.random() * 10000;
+      const tid = setTimeout(() => inspectNext(), stay);
+      inspectTimers.push(tid);
+    }
+  };
+
+  inspectNext();
+}
+
+function finishInspect(angry) {
+  clearInspectTimers();
+  inspectRunning = false;
+
+  const endText = angry ? '下不为例' : '嗯，很乖';
+  inspectShowTopBubble(endText, () => {
+    // 晚上 21:00~24:00 才追加睡眠话术
+    const h = new Date().getHours();
+    if (h >= 21 && h < 24) {
+      const sleepText = Math.random() < 0.5 ? '早点休息，别熬夜' : '乖乖睡觉';
+      inspectShowTopBubble(sleepText, () => {});
+    }
+  });
+}
+
+/* 在线总时长触发查岗：15～30 分钟，一次会话仅一次 */
+window.checkInspectEvent = function() {
+  if (!load('inspect_auto_on', true)) return;
+  if (load('inspect_done', 0)) return;
+  const totalOnline = load('total_online_time', 0);
+  let trigger = load('inspect_trigger_time', 0);
+  if (trigger === 0) {
+    trigger = totalOnline + (15 + Math.random() * 15) * 60 * 1000;
+    save('inspect_trigger_time', trigger);
+  } else if (totalOnline >= trigger) {
+    save('inspect_trigger_time', 0);
+    save('inspect_done', 1);
+    inspectShowDialog();
+  }
+};
+
+// 每次在线 tick 时调用
+(function hookInspectTicker() {
+  const origCheck = window.checkOnlineEvents;
+  if (typeof origCheck === 'function' && !origCheck.__withInspect) {
+    const wrapped = function() {
+      origCheck();
+      if (typeof window.checkInspectEvent === 'function') window.checkInspectEvent();
+    };
+    wrapped.__withInspect = true;
+    window.checkOnlineEvents = wrapped;
+  }
+})();
+</script>
+<!-- ★★★ 第 20 段 结束 ★★★ -->  
 
 <script src="settings.js"></script>
 </body>
