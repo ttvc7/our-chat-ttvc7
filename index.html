@@ -6341,30 +6341,44 @@ function openFriendsListPage() {
   showPage('friendsListPage');
 }
 
+function getTaLastMsg() {
+  const msgs = load('our_messages', []);
+  for (let i = msgs.length - 1; i >= 0; i--) {
+    const m = msgs[i];
+    if (!m || !m.type) continue;
+    if (m.type === 'text' && m.content) {
+      return (m.sender === 'me' ? '我：' : '') + m.content;
+    }
+  }
+  return '你好呀';
+}
+
 function renderFriendsList() {
   const body = document.getElementById('friendsListBody');
   if (!body) return;
   const taName = load('ta_name', 'TA');
   const taAvatar = load('ta_avatar', '');
+  const taLast = getTaLastMsg();
 
   let html = '';
-  html += `<div class="friend-item" id="friendTaItem" style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #f0f0f0;cursor:pointer;">
+  // 置顶行（浅灰背景，最右“置顶↑”）
+  html += `<div class="friend-item" id="friendTaItem" style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #f0f0f0;cursor:pointer;background:#f2f2f2;">
     <div style="width:44px;height:44px;border-radius:8px;flex-shrink:0;background:#e8a33d center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;${taAvatar ? `background-image:url(${taAvatar});` : ''}">${taAvatar ? '' : taName.charAt(0)}</div>
     <div style="flex:1;min-width:0;">
       <div style="font-size:15px;color:#111;font-weight:600;">${escHtml(taName)}</div>
-      <div style="font-size:12px;color:#999;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">点击进入聊天</div>
+      <div style="font-size:12px;color:#999;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(taLast)}</div>
     </div>
-    <div style="font-size:12px;color:#bbb;">刚刚</div>
+    <div style="font-size:12px;color:#888;flex-shrink:0;margin-left:8px;">置顶↑</div>
   </div>`;
 
   FAKE_FRIENDS.forEach(f => {
-    html += `<div class="friend-item" data-fid="${f.id}" style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #f0f0f0;cursor:pointer;">
+    html += `<div class="friend-item" data-fid="${f.id}" style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #f0f0f0;cursor:pointer;background:#fff;">
       <div style="width:44px;height:44px;border-radius:8px;flex-shrink:0;background:${f.avatar};display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;">${escHtml(f.name.charAt(0))}</div>
       <div style="flex:1;min-width:0;">
         <div style="font-size:15px;color:#111;font-weight:${f.type === 'group' ? '600' : '500'};">${escHtml(f.name)}</div>
         <div style="font-size:12px;color:#999;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(f.last)}</div>
       </div>
-      <div style="font-size:12px;color:#bbb;">${escHtml(f.time)}</div>
+      <div style="font-size:12px;color:#bbb;flex-shrink:0;">${escHtml(f.time)}</div>
     </div>`;
   });
   body.innerHTML = html;
@@ -6400,8 +6414,10 @@ function openFakeChat(fid) {
       </footer>
     `;
     document.body.appendChild(page);
-    document.getElementById('backFromFakeChatBtn').onclick = () => openFriendsListPage();
   }
+  // 返回：好友聊天 → 好友列表（不跳首页）
+  const backBtn = document.getElementById('backFromFakeChatBtn');
+  if (backBtn) backBtn.onclick = () => { showPage('friendsListPage'); };
 
   const nameEl = document.getElementById('fakeChatName');
   if (nameEl) nameEl.textContent = f.name;
@@ -6438,12 +6454,9 @@ function openFakeChat(fid) {
   showPage('fakeChatPage');
 }
 
-// 首页“聊天”入口改为先进好友列表（等 load 后再覆盖，确保优先级）
 window.addEventListener('load', () => {
   const btn = document.querySelector('.home-grid-2x2 .home-item[data-key="wechat"]');
-  if (btn) {
-    btn.onclick = () => openFriendsListPage();
-  }
+  if (btn) btn.onclick = () => openFriendsListPage();
 });
 
 window.openFriendsListPage = openFriendsListPage;
@@ -6451,7 +6464,7 @@ window.openFriendsListPage = openFriendsListPage;
 <!-- ★★★ 第 19 段 结束 ★★★ --><!-- ★★★ 第 20 段 开始 ★★★ -->
 <script>
 /* ============================================================
-   查岗系统（按在线总时长 15～30 分钟触发，本次会话仅一次）
+   查岗系统（在线 15～30 分钟触发，本次会话仅一次）
    ============================================================ */
 let inspectRunning = false;
 let inspectTopBubbleEl = null;
@@ -6462,11 +6475,17 @@ function clearInspectTimers() {
   inspectTimers = [];
 }
 
+function removeTopBanner() {
+  if (inspectTopBubbleEl) {
+    inspectTopBubbleEl.remove();
+    inspectTopBubbleEl = null;
+  }
+}
+
 function inspectShowTopBubble(text, onClick) {
-  // 顶部出现一句话，必须点击才消失
-  if (inspectTopBubbleEl) { inspectTopBubbleEl.remove(); inspectTopBubbleEl = null; }
+  removeTopBanner();
   const el = document.createElement('div');
-  el.style.cssText = 'position:fixed;left:50%;top:70px;transform:translateX(-50%);max-width:80%;background:rgba(255,255,255,0.96);border-radius:14px;padding:10px 16px;box-shadow:0 4px 16px rgba(0,0,0,0.15);font-size:14px;color:#333;z-index:10050;cursor:pointer;text-align:center;line-height:1.5;';
+  el.style.cssText = 'position:fixed;left:0;right:0;top:0;width:100%;box-sizing:border-box;background:rgba(255,255,255,0.97);padding:14px 18px;box-shadow:0 3px 12px rgba(0,0,0,0.12);font-size:15px;line-height:1.6;color:#222;z-index:10050;cursor:pointer;text-align:center;letter-spacing:0.3px;border-bottom:1px solid #eee;';
   el.textContent = text;
   document.body.appendChild(el);
   inspectTopBubbleEl = el;
@@ -6479,26 +6498,31 @@ function inspectShowTopBubble(text, onClick) {
 }
 
 function inspectShowChoice(text, optA, optB, onA, onB) {
-  if (inspectTopBubbleEl) { inspectTopBubbleEl.remove(); inspectTopBubbleEl = null; }
+  removeTopBanner();
   const wrap = document.createElement('div');
-  wrap.style.cssText = 'position:fixed;left:50%;top:70px;transform:translateX(-50%);max-width:86%;background:rgba(255,255,255,0.97);border-radius:14px;padding:10px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.15);z-index:10050;text-align:center;';
+  wrap.style.cssText = 'position:fixed;left:0;right:0;top:0;width:100%;box-sizing:border-box;background:rgba(255,255,255,0.98);padding:14px 16px 12px;box-shadow:0 3px 12px rgba(0,0,0,0.12);z-index:10050;text-align:center;border-bottom:1px solid #eee;';
   wrap.innerHTML = `
-    <div style="font-size:14px;color:#333;margin-bottom:8px;">${escHtml(text)}</div>
-    <div style="display:flex;gap:10px;justify-content:center;">
-      <button id="inspectOptA" style="flex:1;padding:8px 12px;border:none;border-radius:10px;background:#f2f2f2;color:#333;font-size:13px;cursor:pointer;">${escHtml(optA)}</button>
-      <button id="inspectOptB" style="flex:1;padding:8px 12px;border:none;border-radius:10px;background:#f2f2f2;color:#333;font-size:13px;cursor:pointer;">${escHtml(optB)}</button>
+    <div style="font-size:15px;color:#222;line-height:1.6;margin-bottom:10px;">${escHtml(text)}</div>
+    <div style="display:flex;gap:12px;justify-content:center;">
+      <button id="inspectOptA" style="flex:1;padding:10px 12px;border:none;border-radius:12px;background:#f2f2f2;color:#333;font-size:14px;cursor:pointer;">${escHtml(optA)}</button>
+      <button id="inspectOptB" style="flex:1;padding:10px 12px;border:none;border-radius:12px;background:#f2f2f2;color:#333;font-size:14px;cursor:pointer;">${escHtml(optB)}</button>
     </div>
   `;
   document.body.appendChild(wrap);
   inspectTopBubbleEl = wrap;
-  const a = wrap.querySelector('#inspectOptA');
-  const b = wrap.querySelector('#inspectOptB');
-  a.onclick = () => { wrap.remove(); if (inspectTopBubbleEl === wrap) inspectTopBubbleEl = null; if (typeof onA === 'function') onA(); };
-  b.onclick = () => { wrap.remove(); if (inspectTopBubbleEl === wrap) inspectTopBubbleEl = null; if (typeof onB === 'function') onB(); };
+  wrap.querySelector('#inspectOptA').onclick = () => {
+    wrap.remove();
+    if (inspectTopBubbleEl === wrap) inspectTopBubbleEl = null;
+    if (typeof onA === 'function') onA();
+  };
+  wrap.querySelector('#inspectOptB').onclick = () => {
+    wrap.remove();
+    if (inspectTopBubbleEl === wrap) inspectTopBubbleEl = null;
+    if (typeof onB === 'function') onB();
+  };
 }
 
 function inspectShowDialog() {
-  // 如果已存在则移除旧的
   const old = document.getElementById('inspectDialogMask');
   if (old) old.remove();
 
@@ -6516,31 +6540,23 @@ function inspectShowDialog() {
   `;
   document.body.appendChild(mask);
 
-  const agreeBtn = mask.querySelector('#inspectAgreeBtn');
-  const rejectBtn = mask.querySelector('#inspectRejectBtn');
-
-  agreeBtn.onclick = () => {
+  mask.querySelector('#inspectAgreeBtn').onclick = () => {
     mask.remove();
     startInspect();
   };
-  rejectBtn.onclick = () => {
+  mask.querySelector('#inspectRejectBtn').onclick = () => {
     mask.remove();
-    // 第一次拒绝：委屈表情 → 点掉 → 我想看看 → 点掉 → 2秒后重弹
-    // 如果之前已经拒绝过一次（记录 inspect_reject_once），则只弹“嗯。”然后结束
     const rejectedOnce = load('inspect_reject_once', false);
     if (!rejectedOnce) {
       save('inspect_reject_once', true);
       inspectShowTopBubble('ᗜ_ᗜ', () => {
         inspectShowTopBubble('我想看看你最近都在做什么', () => {
-          const tid = setTimeout(() => {
-            inspectShowDialog();
-          }, 2000);
+          const tid = setTimeout(() => inspectShowDialog(), 2000);
           inspectTimers.push(tid);
         });
       });
     } else {
       inspectShowTopBubble('嗯。', () => {
-        // 不再继续查岗
         inspectRunning = false;
         save('inspect_done', 1);
         save('inspect_reject_once', false);
@@ -6555,122 +6571,98 @@ function startInspect() {
   save('inspect_done', 1);
   save('inspect_reject_once', false);
 
-  const taName = load('ta_name', 'TA');
-  const dislikeNames = ['陈浩', '张伟', '孙磊', '刘洋', '郑凯', '何伟']; // 男生名字，随机看是否生气
+  // 顺序查：从当前页开始，然后按固定顺序慢慢查
+  const order = ['homePage', 'friendsListPage', 'chatPage', 'momentsPage', 'shopPage', 'musicLibraryPage'];
+  const visiblePage = Array.from(document.querySelectorAll('.page')).find(p => !p.classList.contains('hidden'));
+  const curId = visiblePage ? visiblePage.id : 'homePage';
 
-  const pagesToInspect = [];
-  // 从当前页面开始
-  const currentVisible = Array.from(document.querySelectorAll('.page')).find(p => !p.classList.contains('hidden'));
-  const curId = currentVisible ? currentVisible.id : 'homePage';
-  pagesToInspect.push(curId);
-
-  // 随机决定查多少页
   const detail = Math.random() < 0.5;
-  const candidates = ['friendsListPage', 'chatPage', 'momentsPage', 'shopPage', 'musicLibraryPage', 'homePage'];
-  candidates.forEach(id => {
+  let list = [curId];
+  order.forEach(id => {
     if (id === curId) return;
-    if (detail || Math.random() < 0.6) pagesToInspect.push(id);
+    if (detail || Math.random() < 0.7) list.push(id);
   });
 
   let idx = 0;
   let angry = false;
+  const disliked = ['陈浩', '张伟', '孙磊', '刘洋', '郑凯', '何伟'];
 
-  const topTalks = ['嗯，乖', '这是谁', '都在聊什么', '看看可以吗', '继续', '还有呢', '可以'];
-  const inspectNext = () => {
-    if (idx >= pagesToInspect.length) {
+  function nextStep() {
+    if (idx >= list.length) {
       finishInspect(angry);
       return;
     }
-    const pageId = pagesToInspect[idx++];
+    const pageId = list[idx++];
     const pageEl = document.getElementById(pageId);
-    if (pageEl) showPage(pageId);
+    if (!pageEl) { nextStep(); return; }
+    showPage(pageId);
 
+    // 好友列表页面：随机问是否可看 + 缓慢滚动
     if (pageId === 'friendsListPage') {
       const listBody = document.getElementById('friendsListBody');
       if (listBody) listBody.scrollTop = 0;
-    }
 
-    // 随机顶部说一句
-    if (Math.random() < 0.6) {
-      const talk = topTalks[Math.floor(Math.random() * topTalks.length)];
-      inspectShowTopBubble(talk, () => {});
-    }
-
-    // 在好友列表时，随机打开 1~2 个好友
-    if (pageId === 'friendsListPage' && Math.random() < 0.7) {
-      const tid = setTimeout(() => {
-        const f = FAKE_FRIENDS[Math.floor(Math.random() * FAKE_FRIENDS.length)];
-        inspectShowChoice('可以看看吗', '可以呀', '不可以哦', () => {
-          openFakeChat(f.id);
-          const tid2 = setTimeout(() => {
-            openFriendsListPage();
-            const tid3 = setTimeout(() => inspectNext(), 2000 + Math.random() * 3000);
-            inspectTimers.push(tid3);
-          }, 4000 + Math.random() * 4000);
-          inspectTimers.push(tid2);
-        }, () => {
-          inspectShowTopBubble('嗯。', () => {
-            // 继续查
-            const tid4 = setTimeout(() => inspectNext(), 1500 + Math.random() * 2000);
-            inspectTimers.push(tid4);
+      if (Math.random() < 0.7) {
+        const tid = setTimeout(() => {
+          const f = FAKE_FRIENDS[Math.floor(Math.random() * FAKE_FRIENDS.length)];
+          inspectShowChoice('可以看看吗', '可以呀', '不可以哦', () => {
+            openFakeChat(f.id);
+            const t2 = setTimeout(() => {
+              // 返回列表并继续
+              showPage('friendsListPage');
+              const t3 = setTimeout(() => nextStep(), 3000 + Math.random() * 3000);
+              inspectTimers.push(t3);
+            }, 5000 + Math.random() * 4000);
+            inspectTimers.push(t2);
+            if (disliked.includes(f.name) && Math.random() < 0.5) angry = true;
+          }, () => {
+            inspectShowTopBubble('嗯。', () => {
+              const t4 = setTimeout(() => nextStep(), 2000 + Math.random() * 2000);
+              inspectTimers.push(t4);
+            });
           });
-        });
-        if (dislikeNames.includes(f.name) && Math.random() < 0.5) angry = true;
-      }, 2500 + Math.random() * 2500);
-      inspectTimers.push(tid);
-    } else {
-      const stay = 5000 + Math.random() * 10000;
-      const tid = setTimeout(() => inspectNext(), stay);
-      inspectTimers.push(tid);
+        }, 2500 + Math.random() * 2000);
+        inspectTimers.push(tid);
+        return;
+      }
     }
-  };
 
-  inspectNext();
+    // 朋友圈缓慢上下滚动
+    if (pageId === 'momentsPage') {
+      const body = document.getElementById('momentBody');
+      if (body) {
+        const tid = setTimeout(() => {
+          body.scrollBy({ top: 180 + Math.random() * 120, behavior: 'smooth' });
+        }, 2000 + Math.random() * 1500);
+        inspectTimers.push(tid);
+      }
+    }
+
+    // 随机顶部台词（不点不消失），但不影响停留
+    if (Math.random() < 0.55) {
+      const talks = ['嗯，乖', '这是谁', '都在聊什么', '随便看看', '宝宝很乖','嗯。'];
+      inspectShowTopBubble(talks[Math.floor(Math.random() * talks.length)], () => {});
+    }
+
+    const stay = 5000 + Math.random() * 8000;
+    const tid = setTimeout(() => nextStep(), stay);
+    inspectTimers.push(tid);
+  }
+
+  nextStep();
 }
 
 function finishInspect(angry) {
   clearInspectTimers();
   inspectRunning = false;
 
-  const endText = angry ? '下不为例' : '嗯，很乖';
-  inspectShowTopBubble(endText, () => {
-    // 晚上 21:00~24:00 才追加睡眠话术
+  inspectShowTopBubble(angry ? '下不为例' : '嗯，很乖', () => {
     const h = new Date().getHours();
     if (h >= 21 && h < 24) {
-      const sleepText = Math.random() < 0.5 ? '早点休息，别熬夜' : '乖乖睡觉';
-      inspectShowTopBubble(sleepText, () => {});
+      inspectShowTopBubble(Math.random() < 0.5 ? '早点休息，别熬夜' : '乖乖睡觉', () => {});
     }
   });
 }
-
-/* 在线总时长触发查岗：15～30 分钟，一次会话仅一次 */
-window.checkInspectEvent = function() {
-  if (!load('inspect_auto_on', true)) return;
-  if (load('inspect_done', 0)) return;
-  const totalOnline = load('total_online_time', 0);
-  let trigger = load('inspect_trigger_time', 0);
-  if (trigger === 0) {
-    trigger = totalOnline + (15 + Math.random() * 15) * 60 * 1000;
-    save('inspect_trigger_time', trigger);
-  } else if (totalOnline >= trigger) {
-    save('inspect_trigger_time', 0);
-    save('inspect_done', 1);
-    inspectShowDialog();
-  }
-};
-
-// 每次在线 tick 时调用
-(function hookInspectTicker() {
-  const origCheck = window.checkOnlineEvents;
-  if (typeof origCheck === 'function' && !origCheck.__withInspect) {
-    const wrapped = function() {
-      origCheck();
-      if (typeof window.checkInspectEvent === 'function') window.checkInspectEvent();
-    };
-    wrapped.__withInspect = true;
-    window.checkOnlineEvents = wrapped;
-  }
-})();
 </script>
 <!-- ★★★ 第 20 段 结束 ★★★ -->  
 
