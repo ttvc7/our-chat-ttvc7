@@ -2537,12 +2537,19 @@ document.addEventListener('click', (e) => {
   };
 })();
 
-/* 双击头像拍一拍 */
+/* 双击头像拍一拍（震动 + 音效） */
 document.addEventListener('dblclick', function(e) {
   const avatar = e.target.closest('.avatar');
   if (!avatar) return;
   const row = avatar.closest('.msg-row');
   if (!row) return;
+
+  // 被双击的那个头像震动
+  avatar.classList.remove('pat-shake');
+  void avatar.offsetWidth;
+  avatar.classList.add('pat-shake');
+  setTimeout(() => avatar.classList.remove('pat-shake'), 450);
+
   const taName = load('ta_name', 'TA'), myName = load('my_name', '我');
   const patToTa = load('pat_to_ta', ['{我} 拍了拍 {TA}']);
   const patToMe = load('pat_to_me', ['{TA} 拍了拍 {我}']);
@@ -6045,6 +6052,7 @@ function openGameMenu() {
 }
 window.openGameMenu = openGameMenu;
 
+/* 猜拳改进：点选后先显示你出的，对方滚动“正在出拳…”，再出结果 */
 function openRpsGame() {
   const modal = document.getElementById('gameModal');
   if (!modal) return;
@@ -6057,7 +6065,7 @@ function openRpsGame() {
     <div class="game-box">
       <button class="game-close" id="gameCloseBtn">×</button>
       <div class="game-title">猜拳</div>
-      <div class="game-rps-choices">
+      <div class="game-rps-choices" id="rpsChoices">
         ${opts.map(o => `<button class="game-rps-btn" data-rps="${o.key}">${o.emoji}</button>`).join('')}
       </div>
       <div class="game-rps-result" id="rpsResultBox" style="display:none;"></div>
@@ -6079,34 +6087,60 @@ function openRpsGame() {
     btn.onclick = () => {
       const myKey = btn.dataset.rps;
       const my = opts.find(o => o.key === myKey);
-      const ta = opts[Math.floor(Math.random() * opts.length)];
-      let verdict = '';
-      if (myKey === ta.key) { verdict = '平局'; rpsScore.tie++; }
-      else if ((myKey === 'rock' && ta.key === 'scissor') || (myKey === 'scissor' && ta.key === 'paper') || (myKey === 'paper' && ta.key === 'rock')) {
-        verdict = '你赢了'; rpsScore.win++;
-      } else {
-        verdict = 'TA 赢了'; rpsScore.lose++;
-      }
+      // 禁用按钮防重复点
+      modal.querySelectorAll('.game-rps-btn').forEach(b => b.disabled = true);
+      btn.style.transform = 'scale(0.9)';
+      setTimeout(() => btn.style.transform = '', 120);
+
+      // 先显示我方出拳 + 对方正在出拳
       const resultBox = modal.querySelector('#rpsResultBox');
-      if (resultBox) {
-        resultBox.style.display = 'flex';
-        resultBox.innerHTML = `
-          <div class="game-rps-pick"><div class="game-rps-emoji">${my.emoji}</div><div class="game-rps-text">你 · ${my.name}</div></div>
-          <div style="color:#999;font-size:13px;">VS</div>
-          <div class="game-rps-pick"><div class="game-rps-emoji">${ta.emoji}</div><div class="game-rps-text">TA · ${ta.name}</div></div>
-        `;
-      }
-      const scoreEl = modal.querySelector('#rpsScoreText');
-      if (scoreEl) scoreEl.textContent = '战绩：胜 ' + rpsScore.win + ' · 负 ' + rpsScore.lose + ' · 平 ' + rpsScore.tie;
-      const vEl = modal.querySelector('.game-rps-verdict');
-      if (vEl) vEl.textContent = verdict;
-      else {
+      resultBox.style.display = 'flex';
+      resultBox.innerHTML = `
+        <div class="game-rps-pick"><div class="game-rps-emoji">${my.emoji}</div><div class="game-rps-text">你 · ${my.name}</div></div>
+        <div style="color:#999;font-size:13px;">VS</div>
+        <div class="game-rps-pick" id="rpsTaRoll"><div class="game-rps-emoji">✊</div><div class="game-rps-text">TA 正在出拳…</div></div>
+      `;
+      const vOld = modal.querySelector('.game-rps-verdict');
+      if (vOld) vOld.remove();
+
+      // 对方滚动出拳
+      const taEmojis = ['✊', '✌️', '✋'];
+      const rollEl = resultBox.querySelector('#rpsTaRoll .game-rps-emoji');
+      let rollCount = 0;
+      const rollTimer = setInterval(() => {
+        rollEl.textContent = taEmojis[Math.floor(Math.random() * taEmojis.length)];
+        rollCount++;
+        if (rollCount >= 8) clearInterval(rollTimer);
+      }, 100);
+
+      setTimeout(() => {
+        clearInterval(rollTimer);
+        const ta = opts[Math.floor(Math.random() * opts.length)];
+        rollEl.textContent = ta.emoji;
+        resultBox.querySelector('#rpsTaRoll .game-rps-text').textContent = 'TA · ' + ta.name;
+
+        let verdict = '';
+        if (myKey === ta.key) { verdict = '平局'; rpsScore.tie++; }
+        else if ((myKey === 'rock' && ta.key === 'scissor') || (myKey === 'scissor' && ta.key === 'paper') || (myKey === 'paper' && ta.key === 'rock')) {
+          verdict = '你赢了'; rpsScore.win++;
+        } else {
+          verdict = 'TA 赢了'; rpsScore.lose++;
+        }
+        const scoreEl = modal.querySelector('#rpsScoreText');
+        if (scoreEl) scoreEl.textContent = '战绩：胜 ' + rpsScore.win + ' · 负 ' + rpsScore.lose + ' · 平 ' + rpsScore.tie;
+
         const v = document.createElement('div');
         v.className = 'game-rps-verdict';
         v.textContent = verdict;
+        v.style.opacity = '0';
+        v.style.transform = 'scale(0.8)';
+        v.style.transition = 'all 0.2s ease';
         resultBox.insertAdjacentElement('afterend', v);
-      }
-      if (againBtn) againBtn.style.display = '';
+        setTimeout(() => { v.style.opacity = '1'; v.style.transform = 'scale(1)'; }, 20);
+
+        modal.querySelectorAll('.game-rps-btn').forEach(b => b.disabled = false);
+        if (againBtn) againBtn.style.display = '';
+      }, 900);
     };
   });
   if (againBtn) againBtn.onclick = () => openRpsGame();
