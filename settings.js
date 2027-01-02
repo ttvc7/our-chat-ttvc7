@@ -587,6 +587,7 @@
     const msgOn = load('msg_auto_on', true);
     const giftOn = load('gift_auto_on', true);
     const swapOn = load('avatar_swap', false);
+    const inspectOn = load('inspect_auto_on', true);
 
     panel.innerHTML = `
       <div class="set-card">
@@ -597,6 +598,7 @@
         <div class="set-row"><span class="label">对方主动发问卷</span><input type="checkbox" id="questionAutoOn" ${questionOn ? 'checked' : ''}></div>
         <div class="set-row"><span class="label">对方主动送礼物</span><input type="checkbox" id="giftAutoOn" ${giftOn ? 'checked' : ''}></div>
         <div class="set-row"><span class="label">对方主动写信</span><input type="checkbox" id="mailAutoOn" ${mailOn ? 'checked' : ''}></div>
+        <div class="set-row"><span class="label">对方查岗</span><input type="checkbox" id="inspectAutoOn" ${inspectOn ? 'checked' : ''}></div>
       </div>
       <div class="set-card">
         <div class="set-card-title">头像与显示</div>
@@ -617,6 +619,7 @@
       save('question_auto_on', panel.querySelector('#questionAutoOn').checked);
       save('gift_auto_on', panel.querySelector('#giftAutoOn').checked);
       save('mail_auto_on', panel.querySelector('#mailAutoOn').checked);
+      save('inspect_auto_on', panel.querySelector('#inspectAutoOn').checked);
       save('avatar_swap', panel.querySelector('#avatarSwapOn').checked);
 
       save('msg_trigger_time', 0);
@@ -626,6 +629,8 @@
       save('question_trigger_time', 0);
       save('gift_trigger_time', 0);
       save('mail_trigger_time', 0);
+      save('inspect_trigger_time', 0);
+      save('inspect_done', 0);
 
       alert('已保存');
       if (typeof window.applyHomeAssets === 'function') window.applyHomeAssets();
