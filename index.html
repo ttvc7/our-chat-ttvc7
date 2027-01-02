@@ -1580,7 +1580,7 @@ function renderMovieCard(m) {
   messagesEl.appendChild(row);
 }
 
-/* ===== refreshMessages ===== */
+/* ===== refreshMessages（每日首条居中时间戳，无〔〕；连发 JS 统一 3px） ===== */
 function refreshMessages() {
   messagesEl.innerHTML = '';
   const msgs = load('our_messages', []);
@@ -1628,32 +1628,44 @@ function refreshMessages() {
   });
 
   const rows = Array.from(messagesEl.children).filter(el => el.classList.contains('msg-row'));
-  rows.forEach(row => {
-    const old = row.querySelector('.msg-time-stamp');
-    if (old) old.remove();
-    row.classList.remove('compact-top');
-    row.classList.remove('compact-no-avatar');
-  });
 
-  // 连发紧凑：只针对相邻两条都是普通文字消息，同侧、间隔 ≤1 分钟
-  for (let i = 1; i < rows.length; i++) {
-    const prev = rows[i - 1];
+  // 连续消息紧凑：同侧 1 分钟内普通文字，统一 3px
+  let sameStreak = false;
+  for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
-    const prevMsg = msgs.find(x => x.msgId === prev.dataset.msgId);
-    const curMsg = msgs.find(x => x.msgId === row.dataset.msgId);
-    if (!prevMsg || !curMsg) continue;
-    if (prevMsg.type !== 'text' || curMsg.type !== 'text') continue;
-    const prevSender = prev.dataset.sender;
-    const sender = row.dataset.sender;
-    const prevT = parseInt(prev.dataset.t, 10) || 0;
-    const curT = parseInt(row.dataset.t, 10) || 0;
-    if (prevSender === sender && (curT - prevT) <= 60000) {
-      row.classList.add('compact-top');
+    const msg = msgs.find(x => x.msgId === row.dataset.msgId);
+    row.style.marginTop = '';
+    row.style.paddingBottom = '';
+    row.classList.remove('compact-top', 'compact-no-avatar');
+
+    let compact = false;
+    if (i > 0 && msg && msg.type === 'text') {
+      const prev = rows[i - 1];
+      const prevMsg = msgs.find(x => x.msgId === prev.dataset.msgId);
+      const prevT = parseInt(prev.dataset.t, 10) || 0;
+      const curT = parseInt(row.dataset.t, 10) || 0;
+      if (prevMsg && prevMsg.type === 'text' &&
+          prev.dataset.sender === row.dataset.sender &&
+          (curT - prevT) <= 60000) {
+        compact = true;
+      }
+    }
+
+    if (compact) {
       row.classList.add('compact-no-avatar');
+      row.style.marginTop = sameStreak ? '0' : '-17px';
+      row.style.paddingBottom = '3px';
+      sameStreak = true;
+    } else {
+      row.style.paddingBottom = '20px';
+      sameStreak = false;
     }
   }
 
   rows.forEach((row, i) => {
+    const old = row.querySelector('.msg-time-stamp');
+    if (old) old.remove();
+
     const sender = row.dataset.sender;
     const t = parseInt(row.dataset.t);
     const msgId = row.dataset.msgId;
