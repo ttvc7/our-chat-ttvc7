@@ -1580,7 +1580,7 @@ function renderMovieCard(m) {
   messagesEl.appendChild(row);
 }
 
-/* ===== refreshMessages（每日首条居中时间戳，无〔〕；连续文字统一 3px） ===== */
+/* ===== refreshMessages（每条都有头像、每条都带时间；我消息带已读） ===== */
 function refreshMessages() {
   messagesEl.innerHTML = '';
   const msgs = load('our_messages', []);
@@ -1629,43 +1629,12 @@ function refreshMessages() {
 
   const rows = Array.from(messagesEl.children).filter(el => el.classList.contains('msg-row'));
 
-  // 连续消息紧凑：同侧 1 分钟内普通文字，统一 3px，强制 !important
-  let sameStreak = false;
-  for (let i = 0; i < rows.length; i++) {
-    const row = rows[i];
-    const msg = msgs.find(x => x.msgId === row.dataset.msgId);
-    row.style.removeProperty('margin-top');
-    row.style.removeProperty('padding-bottom');
-    row.classList.remove('compact-no-avatar');
-
-    let compact = false;
-    if (i > 0 && msg && msg.type === 'text') {
-      const prev = rows[i - 1];
-      const prevMsg = msgs.find(x => x.msgId === prev.dataset.msgId);
-      const prevT = parseInt(prev.dataset.t, 10) || 0;
-      const curT = parseInt(row.dataset.t, 10) || 0;
-      if (prevMsg && prevMsg.type === 'text' &&
-          prev.dataset.sender === row.dataset.sender &&
-          (curT - prevT) <= 60000) {
-        compact = true;
-      }
-    }
-
-    if (compact) {
-      row.classList.add('compact-no-avatar');
-      row.style.setProperty('margin-top', sameStreak ? '0px' : '-17px', 'important');
-      row.style.setProperty('padding-bottom', '3px', 'important');
-      sameStreak = true;
-    } else {
-      row.style.setProperty('padding-bottom', '20px', 'important');
-      row.style.setProperty('margin-top', '0px', 'important');
-      sameStreak = false;
-    }
-  }
-
   rows.forEach((row, i) => {
     const old = row.querySelector('.msg-time-stamp');
     if (old) old.remove();
+    row.classList.remove('compact-top', 'compact-no-avatar');
+    row.style.removeProperty('margin-top');
+    row.style.removeProperty('padding-bottom');
 
     const sender = row.dataset.sender;
     const t = parseInt(row.dataset.t);
@@ -1674,35 +1643,23 @@ function refreshMessages() {
 
     if (currentMsg && currentMsg.type === 'moviecard') return;
 
-    let showTime = false;
-    if (i === rows.length - 1) showTime = true;
-    else {
-      const nextRow = rows[i + 1];
-      const nextT = parseInt(nextRow.dataset.t);
-      const nextSender = nextRow.dataset.sender;
-      if (nextSender !== sender || (nextT - t) > 180000) showTime = true;
+    // 每条消息都显示时间；我的文字消息附加 已读/未读
+    const timeEl = document.createElement('div');
+    timeEl.className = 'msg-time-stamp';
+    let stampStr = formatTimestamp(t);
+    if (currentMsg && currentMsg.type === 'text' && sender === 'me' && load('read_receipt', true)) {
+      stampStr += currentMsg.read ? ' 已读' : ' 未读';
     }
+    timeEl.textContent = stampStr;
 
-    if (currentMsg && (currentMsg.type === 'soulqa' || currentMsg.type === 'distance' || currentMsg.type === 'transfer' || currentMsg.type === 'surveycard' || currentMsg.type === 'questioncard')) {
-      showTime = true;
-    }
-    if (currentMsg && currentMsg.type === 'distance') return;
+    const oldMark = row.querySelector('.read-mark');
+    if (oldMark) oldMark.remove();
 
-    if (showTime) {
-      const timeEl = document.createElement('div');
-      timeEl.className = 'msg-time-stamp';
-      let stampStr = formatTimestamp(t);
-      if (currentMsg && currentMsg.type === 'text' && sender === 'me' && load('read_receipt', true)) {
-        stampStr += currentMsg.read ? ' 已读' : ' 未读';
-      }
-      timeEl.textContent = stampStr;
-      const oldMark = row.querySelector('.read-mark');
-      if (oldMark) oldMark.remove();
-      const target = row.querySelector('.bubble, .transfer-card, .shop-card, .survey-card-msg, .voice-bubble, .movie-invite-card, .distance-wrap, .soulqa-card') || row;
-      target.style.position = 'relative';
-      target.appendChild(timeEl);
-    }
+    const target = row.querySelector('.bubble, .transfer-card, .shop-card, .survey-card-msg, .voice-bubble, .movie-invite-card, .distance-wrap, .soulqa-card') || row;
+    target.style.position = 'relative';
+    target.appendChild(timeEl);
   });
+
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 </script>
