@@ -6361,7 +6361,6 @@ function renderFriendsList() {
   const taLast = getTaLastMsg();
 
   let html = '';
-  // 置顶行（浅灰背景，最右“置顶↑”）
   html += `<div class="friend-item" id="friendTaItem" style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #f0f0f0;cursor:pointer;background:#f2f2f2;">
     <div style="width:44px;height:44px;border-radius:8px;flex-shrink:0;background:#e8a33d center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;${taAvatar ? `background-image:url(${taAvatar});` : ''}">${taAvatar ? '' : taName.charAt(0)}</div>
     <div style="flex:1;min-width:0;">
@@ -6384,7 +6383,21 @@ function renderFriendsList() {
   body.innerHTML = html;
 
   const taItem = document.getElementById('friendTaItem');
-  if (taItem) taItem.onclick = () => showPage('chatPage');
+  if (taItem) taItem.onclick = () => {
+    window.__chatFromFriends = true;
+    showPage('chatPage');
+    const backBtn = document.getElementById('backHomeBtn');
+    if (backBtn) {
+      backBtn.onclick = () => {
+        if (window.__chatFromFriends) {
+          window.__chatFromFriends = false;
+          showPage('friendsListPage');
+        } else {
+          showPage('homePage');
+        }
+      };
+    }
+  };
 
   body.querySelectorAll('.friend-item[data-fid]').forEach(el => {
     el.onclick = () => openFakeChat(el.dataset.fid);
@@ -6415,7 +6428,6 @@ function openFakeChat(fid) {
     `;
     document.body.appendChild(page);
   }
-  // 返回：好友聊天 → 好友列表（不跳首页）
   const backBtn = document.getElementById('backFromFakeChatBtn');
   if (backBtn) backBtn.onclick = () => { showPage('friendsListPage'); };
 
@@ -6485,7 +6497,7 @@ function removeTopBanner() {
 function inspectShowTopBubble(text, onClick) {
   removeTopBanner();
   const el = document.createElement('div');
-  el.style.cssText = 'position:fixed;left:0;right:0;top:0;width:100%;box-sizing:border-box;background:rgba(255,255,255,0.97);padding:14px 18px;box-shadow:0 3px 12px rgba(0,0,0,0.12);font-size:15px;line-height:1.6;color:#222;z-index:10050;cursor:pointer;text-align:center;letter-spacing:0.3px;border-bottom:1px solid #eee;';
+  el.style.cssText = 'position:fixed;left:0;right:0;top:0;width:100%;box-sizing:border-box;background:#1a1a1a;color:#fff;padding:16px 20px;box-shadow:0 4px 16px rgba(0,0,0,0.35);font-size:15px;line-height:1.7;z-index:10050;cursor:pointer;text-align:center;letter-spacing:0.5px;border:none;border-radius:0;';
   el.textContent = text;
   document.body.appendChild(el);
   inspectTopBubbleEl = el;
@@ -6500,12 +6512,12 @@ function inspectShowTopBubble(text, onClick) {
 function inspectShowChoice(text, optA, optB, onA, onB) {
   removeTopBanner();
   const wrap = document.createElement('div');
-  wrap.style.cssText = 'position:fixed;left:0;right:0;top:0;width:100%;box-sizing:border-box;background:rgba(255,255,255,0.98);padding:14px 16px 12px;box-shadow:0 3px 12px rgba(0,0,0,0.12);z-index:10050;text-align:center;border-bottom:1px solid #eee;';
+  wrap.style.cssText = 'position:fixed;left:0;right:0;top:0;width:100%;box-sizing:border-box;background:#1a1a1a;color:#fff;padding:16px 20px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.35);z-index:10050;text-align:center;border:none;border-radius:0;';
   wrap.innerHTML = `
-    <div style="font-size:15px;color:#222;line-height:1.6;margin-bottom:10px;">${escHtml(text)}</div>
+    <div style="font-size:15px;color:#fff;line-height:1.7;margin-bottom:12px;letter-spacing:0.5px;">${escHtml(text)}</div>
     <div style="display:flex;gap:12px;justify-content:center;">
-      <button id="inspectOptA" style="flex:1;padding:10px 12px;border:none;border-radius:12px;background:#f2f2f2;color:#333;font-size:14px;cursor:pointer;">${escHtml(optA)}</button>
-      <button id="inspectOptB" style="flex:1;padding:10px 12px;border:none;border-radius:12px;background:#f2f2f2;color:#333;font-size:14px;cursor:pointer;">${escHtml(optB)}</button>
+      <button id="inspectOptA" style="flex:1;padding:10px 12px;border:none;border-radius:10px;background:#333;color:#fff;font-size:14px;cursor:pointer;">${escHtml(optA)}</button>
+      <button id="inspectOptB" style="flex:1;padding:10px 12px;border:none;border-radius:10px;background:#333;color:#fff;font-size:14px;cursor:pointer;">${escHtml(optB)}</button>
     </div>
   `;
   document.body.appendChild(wrap);
@@ -6571,7 +6583,6 @@ function startInspect() {
   save('inspect_done', 1);
   save('inspect_reject_once', false);
 
-  // 顺序查：从当前页开始，然后按固定顺序慢慢查
   const order = ['homePage', 'friendsListPage', 'chatPage', 'momentsPage', 'shopPage', 'musicLibraryPage'];
   const visiblePage = Array.from(document.querySelectorAll('.page')).find(p => !p.classList.contains('hidden'));
   const curId = visiblePage ? visiblePage.id : 'homePage';
@@ -6597,7 +6608,6 @@ function startInspect() {
     if (!pageEl) { nextStep(); return; }
     showPage(pageId);
 
-    // 好友列表页面：随机问是否可看 + 缓慢滚动
     if (pageId === 'friendsListPage') {
       const listBody = document.getElementById('friendsListBody');
       if (listBody) listBody.scrollTop = 0;
@@ -6608,7 +6618,6 @@ function startInspect() {
           inspectShowChoice('可以看看吗', '可以呀', '不可以哦', () => {
             openFakeChat(f.id);
             const t2 = setTimeout(() => {
-              // 返回列表并继续
               showPage('friendsListPage');
               const t3 = setTimeout(() => nextStep(), 3000 + Math.random() * 3000);
               inspectTimers.push(t3);
@@ -6627,7 +6636,6 @@ function startInspect() {
       }
     }
 
-    // 朋友圈缓慢上下滚动
     if (pageId === 'momentsPage') {
       const body = document.getElementById('momentBody');
       if (body) {
@@ -6638,9 +6646,8 @@ function startInspect() {
       }
     }
 
-    // 随机顶部台词（不点不消失），但不影响停留
     if (Math.random() < 0.55) {
-      const talks = ['嗯，乖', '这是谁', '都在聊什么', '随便看看', '宝宝很乖','嗯。'];
+      const talks = ['嗯，乖', '这是谁', '都在聊什么', '继续', '还有呢', '可以'];
       inspectShowTopBubble(talks[Math.floor(Math.random() * talks.length)], () => {});
     }
 
